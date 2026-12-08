@@ -1,0 +1,124 @@
+"""Unit tests for order-independent CycloneDX parsing and inherited risk analysis."""
+
+from __future__ import annotations
+
+import copy
+
+from inherited_risk.analyzer import analyze_sbom, render_markdown_report
+from inherited_risk.risk_clients import ScorecardResult
+from inherited_risk.sbom_parser import extract_github_repo, parse_cyclonedx_sbom
+
+
+def _sample_chain_sbom() -> dict:
+    return {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {
+            "component": {"bom-ref": "app", "name": "app", "version": "1.0.0"}
+        },
+        "components": [
+            {
+                "bom-ref": "a",
+                "name": "pkg-a",
+                "version": "1.0.0",
+                "purl": "pkg:pypi/pkg-a@1.0.0",
+                "externalReferences": [
+                    {"type": "vcs", "url": "https://github.com/org/pkg-a.git"}
+                ],
+            },
+            {
+                "bom-ref": "b",
+                "name": "pkg-b",
+                "version": "2.0.0",
+                "purl": "pkg:pypi/pkg-b@2.0.0",
+                "externalReferences": [
+                    {"type": "vcs", "url": "https://github.com/org/pkg-b"}
+                ],
+            },
+            {
+                "bom-ref": "c",
+                "name": "pkg-c",
+                "version": "3.0.0",
+                "purl": "pkg:pypi/pkg-c@3.0.0",
+                "externalReferences": [
+                    {"type": "vcs", "url": "https://github.com/org/pkg-c"}
+                ],
+            },
+        ],
+        "dependencies": [
+            {"ref": "app", "dependsOn": ["a"]},
+            {"ref": "a", "dependsOn": ["b"]},
+            {"ref": "b", "dependsOn": ["c"]},
+            {"ref": "c", "dependsOn": []},
+        ],
+    }
+
+
+def test_cyclonedx_parsing_is_order_independent() -> None:
+    root_first = _sample_chain_sbom()
+    root_last = copy.deepcopy(root_first)
+    root_last["dependencies"].reverse()
+
+    nodes_first = parse_cyclonedx_sbom(root_first)
+    nodes_last = parse_cyclonedx_sbom(root_last)
+
+    assert nodes_first == nodes_last
+
+    by_ref = {n.bom_ref: n for n in nodes_first}
+    assert by_ref["app"].relationship == "ROOT"
+    assert by_ref["a"].relationship == "DIRECT"
+    assert by_ref["a"].min_depth == 1
+    assert by_ref["b"].relationship == "TRANSITIVE"
+    assert by_ref["b"].min_depth == 2
+    assert by_ref["c"].relationship == "TRANSITIVE"
+    assert by_ref["c"].min_depth == 3
+
+
+def test_cyclonedx_handles_cycles_without_infinite_loop() -> None:
+    sbom = _sample_chain_sbom()
+    sbom["dependencies"].append({"ref": "c", "dependsOn": ["a"]})
+
+    nodes = parse_cyclonedx_sbom(sbom)
+    by_ref = {n.bom_ref: n for n in nodes}
+    assert by_ref["a"].relationship == "DIRECT"
+    assert by_ref["c"].relationship == "TRANSITIVE"
+
+
+def test_extract_github_repo_normalizes_git_suffix() -> None:
+    comp = {
+        "externalReferences": [
+            {"type": "vcs", "url": "https://github.com/ossf/scorecard.git"}
+        ]
+    }
+    assert extract_github_repo(comp) == "ossf/scorecard"
+
+
+def test_analyze_sbom_computes_inherited_risk_gap_and_renders_markdown() -> None:
+    sbom = _sample_chain_sbom()
+
+    fake_scores = {
+        "org/pkg-a": ScorecardResult("org/pkg-a", 8.5, "2026-12-01", {"Maintained": 10}),
+        "org/pkg-b": ScorecardResult("org/pkg-b", 6.0, "2026-12-01", {"Code-Review": 4}),
+        "org/pkg-c": ScorecardResult("org/pkg-c", 3.5, "2026-12-01", {"Maintained": 0}),
+    }
+    fake_vulns = {
+        "pkg:pypi/pkg-a@1.0.0": [],
+        "pkg:pypi/pkg-b@2.0.0": ["GHSA-1111-2222-3333"],
+        "pkg:pypi/pkg-c@3.0.0": ["CVE-2025-0001", "CVE-2025-0002"],
+    }
+
+    report = analyze_sbom(
+        sbom,
+        scorecard_fetcher=lambda repo: fake_scores[repo],
+        osv_fetcher=lambda purls: {p: fake_vulns.get(p, []) for p in purls},
+    )
+
+    assert report["summary"]["direct"]["mean_scorecard"] == 8.5
+    assert report["summary"]["transitive"]["min_scorecard"] == 3.5
+    assert report["summary"]["transitive"]["total_osv_vulns"] == 3
+    assert report["summary"]["inherited_risk_gap_mean_to_min"] == 5.0
+
+    md = render_markdown_report(report)
+    assert "# Inherited Supply Chain Risk Report: `app`" in md
+    assert "Inherited Risk Gap (Direct Mean - Transitive Min)" in md
+    assert "`5.0`" in md

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inherited-risk-analyzer"
+version = "0.1.0"
+description = "Order-independent CycloneDX SBOM analyzer for measuring inherited supply chain risk via OpenSSF Scorecard and OSV.dev."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+authors = [
+  {name = "Daokai Huang", email = "dhuang372@gatech.edu"}
+]
+
+[project.scripts]
+inherited-risk = "inherited_risk.cli:main"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
