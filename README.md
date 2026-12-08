@@ -1,52 +1,100 @@
 # Inherited Supply Chain Risk Analyzer
 
-A lightweight, zero-dependency Python tool for measuring **direct vs. inherited (transitive) supply chain risk across Go, PyPI, and npm ecosystems** from real **Anchore Syft** CycloneDX SBOMs using live **PyPI / npm / Go `?go-get=1` resolution**, **OpenSSF Scorecard**, and **OSV.dev** APIs—explicitly distinguishing API query errors from zero-finding results.
+An exploratory Python prototype for **measuring inherited supply chain risk under incomplete security data**, pairing **Anchore Syft** CycloneDX SBOMs with **OpenSSF Scorecard**, **OSV.dev**, and manifest/registry provenance checks.
 
-Built as an empirical prototype for the OpenSSF BEAR mentorship topic: *Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*.
+> **Status:** Independent exploratory prototype built to investigate data coverage, measurement bias, and robustness ahead of the OpenSSF BEAR Winter 2027 mentorship (*Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*), designed to be refined collaboratively with mentors and the fellow mentee.
 
-## Real-World Syft Benchmark (378 Dependencies Across Go, PyPI & npm)
+---
 
-**Snapshot UTC:** `2026-12-08T15:21:18Z` (single reconciled run saved in [`examples/real_benchmark_snapshot.json`](examples/real_benchmark_snapshot.json))
+## 1. Research Question
 
-| Target Project (Ecosystem) | Direct / Transitive | Direct / Transitive Mean (Min) Scorecard | Transitive Scorecard Coverage | Unscored Transitive | Transitive OSV Coverage | Direct / Transitive OSV Vulns | Unscored Transitive OSV Vulns | Runtime |
-| --- | --- | --- | --- | ---: | --- | --- | ---: | ---: |
-| Go (`ossf/scorecard`) | 44 / 184 | 5.95 / 4.94 (min 1.8) | 108/184 (59%) | 76 | 184/184 (100%) | 0 / 1 | 1 | 29.1s |
-| PyPI (`darnitdevorg/darnit`) | 9 / 115 | 7.05 / 6.40 (min 3.1) | 69/115 (60%) | 46 | 115/115 (100%) | 0 / 84 | 0 | 77.3s |
-| npm (`axios/axios`) | 1 / 25 | 7.40 / 4.03 (min 2.0) | 16/25 (64%) | 9 | 25/25 (100%) | 0 / 0 | 0 | 30.4s |
+When measuring whether projects with strong security posture depend on weaker transitive software, **how much do incomplete OpenSSF Scorecard data, missing OSV query responses, and heuristic dependency-tree reconstruction alter the resulting risk estimates—and which conclusions remain robust under worst-case missingness?**
 
-### Key Empirical Findings
+---
 
-1. **Consistent Posture Degradation Across All Three Ecosystems:** Direct dependencies consistently outscore transitive dependencies (`5.95 -> 4.94` in Go, `7.05 -> 6.40` in PyPI, `7.40 -> 4.03` in npm), with weakest-link transitive scores dropping to **`1.8`** (Go) and **`2.0`** (npm).
-2. **Explicit OSV Error-vs-Empty Separation (100% Verified OSV Coverage):** `fetch_osv_batch()` returns structured `OsvQueryResult(status="OK"|"ERROR")` records so failed/timed-out API calls are never misreported as `0` vulnerabilities. Across this snapshot, OSV coverage was **100%** on all three repos and all **85 of 85** known OSV vulnerabilities (`84` in `darnit`, `1` in `scorecard`) reside in transitive dependencies.
-3. **131 Unscored Transitive Entries — Root Causes & Candidate Upper Bound vs. Empirical CLI:**
-   - Every table reconciles 1-to-1 (`76 + 46 + 9 = 131` unscored transitive deps): **65/131 (50%)** are direct GitHub candidates (`60` live unindexed repos returning API 404 + `5` GitHub redirects), **36/131 (27%)** are Go vanity imports (`cel.dev/expr`, `cloud.google.com/go/...`) that resolve to GitHub via `?go-get=1` (`<meta name="go-import">`), **29/131 (22%)** are non-GitHub VCS (`golang.org/x/*`, `bitbucket.org/*`) or missing registry metadata, and **1/131 (1%)** hit a GitHub metadata SSL timeout.
-   - Combined, **101/131 (77%)** represent a classification-based **candidate upper bound** potentially recoverable by local CLI + redirect + Go vanity resolution.
-   - **Empirical verification (`scorecard v5.7.0`):** Running the local CLI on **4 sampled API-404 repos** (`certifi/python-certifi`: `7.3`, `pallets/werkzeug`: `6.0`, `CycloneDX/cyclonedx-go`: `6.7`, `ljharb/call-bind-apply-helpers`: `4.0`) recovered **4/4** in 17–86s per repo.
-4. **Real-World Syft v1.57.2 Ingestion Quirks:**
-   - Across all three directory scans, `metadata.component.bom-ref` was a synthetic directory hash absent from `dependencies[]`, requiring in-degree-0 root inference (`sbom_parser.py`).
-   - For Go (`ossf/scorecard`, 228 modules), Syft emitted `dependencies: []` (zero edges), requiring `go.mod` (`// indirect`) enrichment to recover direct vs. transitive classification.
+## 2. Pilot Findings & Missing-Data Sensitivity
 
-See full generated reports in [`examples/real_ecosystem_benchmark.md`](examples/real_ecosystem_benchmark.md), [`examples/missing_scorecard_audit.md`](examples/missing_scorecard_audit.md), [`examples/real_benchmark_snapshot.json`](examples/real_benchmark_snapshot.json), [`examples/real_scorecard_report.md`](examples/real_scorecard_report.md), [`examples/real_darnit_report.md`](examples/real_darnit_report.md), and [`examples/real_axios_report.md`](examples/real_axios_report.md).
+In three pilot workloads scanned with **Anchore Syft `v1.57.2`** (`Snapshot UTC: 2026-12-08T15:21:18Z`, saved in [`examples/real_benchmark_snapshot.json`](examples/real_benchmark_snapshot.json)):
 
-## Key Capabilities
+| Workload (Ecosystem) | Direct / Transitive | Direct / Transitive Observed Mean (Min) Scorecard | Transitive API Coverage | Unscored Transitive | Transitive OSV Coverage | Direct / Transitive OSV Hits |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `ossf/scorecard` (Go) | 44 / 184 | 5.95 / 4.94 (min 1.8) | 108/184 (59%) | 76 | 184/184 (100%) | 0 / 1 |
+| `darnitdevorg/darnit` (PyPI) | 9 / 115 | 7.05 / 6.40 (min 3.1) | 69/115 (60%) | 46 | 115/115 (100%) | 0 / 84 |
+| `axios/axios` (npm) | 1 / 25 | 7.40 / 4.03 (min 2.0) | 16/25 (64%) | 9 | 25/25 (100%) | 0 / 0 |
 
-- **Order-Independent & Syft-Aware CycloneDX Parser (`src/inherited_risk/sbom_parser.py`):** Handles rooted CycloneDX graphs, unrooted Syft directory scans (in-degree-0 inference), flat Go SBOMs (`go.mod` direct/indirect enrichment), array-order invariance, and dependency cycles.
-- **Automatic PURL & Go Vanity Resolution (`src/inherited_risk/registry_resolver.py`):** Dynamically resolves `pkg:pypi/...`, `pkg:npm/...`, `pkg:golang/github.com/...`, and Go `?go-get=1` `<meta name="go-import">` vanity paths to GitHub repositories.
-- **Concurrent Scorecard & OSV.dev Evaluation (`src/inherited_risk/analyzer.py`, `risk_clients.py`):** Uses `ThreadPoolExecutor` with retries, strict `OK`/`ERROR` status separation for both Scorecard and OSV, dual coverage reporting, and recurring low-scoring check summaries (`<= 5`).
+In the three pilot workloads, observed transitive dependencies had lower mean Scorecard scores than observed direct dependencies, and all 85 OSV findings occurred in transitive tiers. However, coverage varied substantially, and three single-workload samples are insufficient for ecosystem-wide inference.
 
-## Quickstart
+### Sensitivity Bounds (`[0, 10]` Worst-Case / Best-Case Analysis)
+
+Replayed offline in [`examples/sensitivity_analysis.md`](examples/sensitivity_analysis.md):
+
+| Workload | Direct Scored (Cov) | Direct `[Lower, Upper]` | Transitive Scored (Cov) | Transitive `[Lower, Upper]` | Drop Robust? |
+| --- | --- | --- | --- | --- | --- |
+| `ossf/scorecard` (Go) | 25/44 (57%) | `[3.38, 7.70]` | 108/184 (59%) | `[2.90, 7.03]` | `False` |
+| `darnitdevorg/darnit` (PyPI) | 2/9 (22%) | `[1.57, 9.34]` | 69/115 (60%) | `[3.84, 7.84]` | `False` |
+| `axios/axios` (npm) | 1/1 (100%) | `[7.40, 7.40]` | 16/25 (64%) | `[2.58, 6.18]` | `True` |
+
+- **Sensitive (`darnitdevorg/darnit`, PyPI):** With only `2/9` (22%) direct dependencies scored (observed mean `7.05`), missing direct scores easily reverse the ordering (e.g., if the 7 missing direct dependencies average `5.0`, the full direct mean becomes `5.46 < 6.40`).
+- **Robust (`axios/axios`, npm):** Its sole direct dependency scored `7.40`, while 16/25 transitive dependencies averaged `4.03`. Even if all 9 unscored transitive dependencies scored `10.0`, the transitive upper bound is `6.18 < 7.40`.
+
+### Root Causes of the 131 Unscored Transitive Entries (`76 + 46 + 9`) & CLI Recovery Test
+
+Full breakdown in [`examples/missing_scorecard_audit.md`](examples/missing_scorecard_audit.md):
+- **Candidate upper bound (classification estimate, not exhaustively executed):** `65/131 (50%)` direct GitHub candidates (`60` live unindexed repos returning API 404 + `5` GitHub redirects), `36/131 (27%)` Go vanity imports resolving to GitHub via `?go-get=1` (`<meta name="go-import">`), `29/131 (22%)` non-GitHub VCS (`golang.org/x/*`, `bitbucket.org/*`) or missing registry metadata, and `1/131 (1%)` GitHub metadata SSL timeout. Combined candidate upper bound: `101/131 (77%)`.
+- **Empirical `scorecard v5.7.0` CLI verification (4/4 sampled):** Tested 4 `LIVE_GITHUB_REPO_UNINDEXED` packages across all three ecosystems (2 PyPI deps with high fan-in/OSV exposure, 1 Go, 1 npm): `certifi/python-certifi` (`7.3`, `70.4s`), `pallets/werkzeug` (`6.0`, `Vulnerabilities=0`, `85.7s`), `CycloneDX/cyclonedx-go` (`6.7`, `Maintained=0`, `53.9s`), and `ljharb/call-bind-apply-helpers` (`4.0`, `Maintained=0`, `17.1s`).
+
+---
+
+## 3. Methodology & Classification Provenance
+
+1. **Order-Independent Graph Parsing & Provenance (`src/inherited_risk/sbom_parser.py`):** Every node records a `classification_source`:
+   - `cyclonedx_root_bfs`: Shortest-path BFS from `metadata.component` when present in `dependencies[]` (resilient to cycles and array reordering).
+   - `in_degree_heuristic`: Used for Syft directory scans (`darnit`, `axios`) where `metadata.component` is a synthetic directory hash absent from `dependencies[]`.
+   - `gomod_manifest_inference`: Used for Syft Go scans (`ossf/scorecard`, 228 modules) where Syft `v1.57.2` emits `dependencies: []`; `// indirect` entries are labeled `TRANSITIVE` with `min_depth: null` rather than assuming depth 2.
+2. **Dynamic Repo Resolution (`src/inherited_risk/registry_resolver.py`):** Resolves `pkg:pypi/...`, `pkg:npm/...`, `pkg:golang/github.com/...`, and Go `?go-get=1` vanity imports to GitHub coordinates.
+3. **Explicit Error Isolation (`src/inherited_risk/risk_clients.py`, `analyzer.py`):** `fetch_osv_batch()` returns structured `OsvQueryResult(status="OK"|"ERROR")` records so failed/timed-out queries are never miscounted as `0` vulnerabilities, and reports surface dual **Scorecard + OSV coverage**.
+
+---
+
+## 4. Dataset Provenance & Offline Reproducibility
+
+All input artifacts needed for a clean-clone reproduction are committed under [`examples/real_sboms/`](examples/real_sboms/):
+- `ossf_scorecard_syft.cdx.json` + `ossf_scorecard.go.mod` (from `ossf/scorecard`, scanned with Syft `v1.57.2`)
+- `darnit_syft.cdx.json` + `darnit.pyproject.toml` (from `darnitdevorg/darnit`, scanned with Syft `v1.57.2`)
+- `axios_syft.cdx.json` (from `axios/axios` lockfile, `axios` placed as sole direct dependency root)
+
+### Offline Verification (Zero Network Calls)
 
 ```bash
-# Run unit tests (Python 3.10+, 11 tests)
-PYTHONPATH=src pytest -v
+git clone https://github.com/littlecrowy/inherited-risk-analyzer.git
+cd inherited-risk-analyzer
+PYTHONPATH=src python -m pytest -v
+PYTHONPATH=src python examples/replay_snapshot.py
+```
 
-# Analyze any CycloneDX JSON SBOM
-PYTHONPATH=src python -m inherited_risk.cli examples/real_sboms/axios_syft.cdx.json \
-  --md-out examples/real_axios_report.md
+### Live Re-Collection (Networked)
 
-# Re-run the single-snapshot 378-package benchmark + 404 root-cause audit
+```bash
 PYTHONPATH=src python examples/audit_missing_scorecards.py
 ```
+
+---
+
+## 5. Threats to Validity
+
+1. **Single-workload pilot:** One workload per ecosystem (`scorecard`, `darnit`, `axios`) cannot separate ecosystem characteristics from repository-specific quirks. Note also that the `axios` lockfile places `axios` itself as the sole direct dependency (modeling a downstream app installing `axios`).
+2. **Runtime vs. dev/test dependency mixing:** Syft directory scans ingest full lockfiles (`uv.lock`, `package-lock.json`). In `darnit`, `filelock` (36) and `virtualenv` (35) account for `71/84` (84.5%) of transitive OSV hits, alongside test/lint tools (`pytest`, `mypy`, `coverage`) present in the SBOM. Separating runtime-only vs. dev dependencies is a priority next experiment.
+3. **Heuristic root & depth inference:** When SBOM root edges are missing (`in_degree_heuristic`), a true direct dependency that is also depended on by another package will be misclassified as `TRANSITIVE`; similarly, `go.mod` `// indirect` cannot recover exact depth (`min_depth` is kept `null`).
+4. **API vs. CLI comparability:** Public `api.securityscorecards.dev` entries may reflect older scans or different Scorecard versions/token scopes than local `scorecard v5.7.0` CLI runs.
+5. **Advisory count vs. exploitability & duplication:** OSV counts measure matched package advisories, not runtime reachability, and shared advisories or monorepo repositories (e.g., multiple packages mapping to one GitHub repo) can double-count repository-level scores.
+
+---
+
+## 6. Proposed Next Steps (Collaborative Mentorship Plan)
+
+1. **Runtime vs. Dev/Test Isolation Experiment:** Compare full-repo Syft scans against runtime-only installs on `darnit` and npm workloads to measure how much OSV/Scorecard risk disappears when dev dependencies are excluded.
+2. **GUAC Ingestion Cross-Check:** Ingest the pilot Syft SBOMs into GUAC and compare dependency edges and direct/transitive classifications against this Python parser (including verifying GUAC's CycloneDX ordering behavior).
+3. **Stratified Sampling & Exhaustive CLI Calibration:** Partner with mentors and the fellow mentee on stratified sampling across PyPI, npm, and Go (building on `ossf/wg-bear#44`) and measure API-vs-CLI score drift across already-indexed repositories before combining sources.
 
 ## License
 

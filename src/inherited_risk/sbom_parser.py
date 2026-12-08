@@ -17,6 +17,7 @@ class ComponentNode:
     github_repo: str | None  # e.g. "pallets/flask"
     relationship: str  # "ROOT", "DIRECT", "TRANSITIVE", or "UNREACHABLE"
     min_depth: int | None
+    classification_source: str = "unclassified"
 
 
 def extract_github_repo(component: dict[str, Any]) -> str | None:
@@ -106,56 +107,73 @@ def parse_cyclonedx_sbom(
             if tgt in in_degree:
                 in_degree[tgt] += 1
 
-    depths: dict[str, int] = {}
+    depths: dict[str, int | None] = {}
+    rel_map: dict[str, str] = {}
+    source_map: dict[str, str] = {}
     if root_ref and root_ref in adjacency:
         # Mode 1: Standard rooted CycloneDX graph
         depths[root_ref] = 0
+        rel_map[root_ref] = "ROOT"
+        source_map[root_ref] = "root"
         queue: deque[str] = deque([root_ref])
         while queue:
             current = queue.popleft()
-            next_depth = depths[current] + 1
+            next_depth = (depths[current] or 0) + 1
             for neighbor in adjacency.get(current, []):
                 if neighbor not in depths:
                     depths[neighbor] = next_depth
+                    rel_map[neighbor] = "DIRECT" if next_depth == 1 else "TRANSITIVE"
+                    source_map[neighbor] = "cyclonedx_root_bfs"
                     queue.append(neighbor)
     elif adjacency:
         # Mode 2: Syft directory scan (no root edge in dependencies[])
         if root_ref:
             depths[root_ref] = 0
+            rel_map[root_ref] = "ROOT"
+            source_map[root_ref] = "root"
         # Library nodes with in-degree 0 are top-level (DIRECT, depth=1)
         roots = [ref for ref, deg in in_degree.items() if deg == 0]
         queue = deque(roots)
         for r in roots:
             depths[r] = 1
+            rel_map[r] = "DIRECT"
+            source_map[r] = "in_degree_heuristic"
         while queue:
             current = queue.popleft()
-            next_depth = depths[current] + 1
+            next_depth = (depths[current] or 0) + 1
             for neighbor in adjacency.get(current, []):
                 if neighbor not in depths:
                     depths[neighbor] = next_depth
+                    rel_map[neighbor] = "DIRECT" if next_depth == 1 else "TRANSITIVE"
+                    source_map[neighbor] = "in_degree_heuristic"
                     queue.append(neighbor)
     elif direct_names is not None:
         # Mode 3: Flat SBOM (e.g., Syft Go scan) enriched with manifest direct set
         if root_ref:
             depths[root_ref] = 0
+            rel_map[root_ref] = "ROOT"
+            source_map[root_ref] = "root"
         for ref in library_refs:
             name = raw_components[ref].get("name") or ref
-            depths[ref] = 1 if name in direct_names else 2
+            if name in direct_names:
+                depths[ref] = 1
+                rel_map[ref] = "DIRECT"
+            else:
+                # Manifest '// indirect' indicates transitive, without guaranteeing exact depth 2.
+                depths[ref] = None
+                rel_map[ref] = "TRANSITIVE"
+            source_map[ref] = "gomod_manifest_inference"
     else:
         if root_ref:
             depths[root_ref] = 0
+            rel_map[root_ref] = "ROOT"
+            source_map[root_ref] = "root"
 
     nodes: list[ComponentNode] = []
     for ref, comp in sorted(raw_components.items()):
         depth = depths.get(ref)
-        if depth == 0:
-            rel = "ROOT"
-        elif depth == 1:
-            rel = "DIRECT"
-        elif depth is not None and depth >= 2:
-            rel = "TRANSITIVE"
-        else:
-            rel = "UNREACHABLE"
+        rel = rel_map.get(ref, "UNREACHABLE")
+        cls_source = source_map.get(ref, "unclassified")
 
         nodes.append(
             ComponentNode(
@@ -166,6 +184,7 @@ def parse_cyclonedx_sbom(
                 github_repo=extract_github_repo(comp),
                 relationship=rel,
                 min_depth=depth,
+                classification_source=cls_source,
             )
         )
 

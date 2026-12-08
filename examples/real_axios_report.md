@@ -1,4 +1,4 @@
-# Inherited Supply Chain Risk Report: `C:\Users\klein\.gemini\antigravity\scratch\inherited-risk-analyzer\scan_targets\npm_app`
+# Inherited Supply Chain Risk Report: `axios/axios (npm)`
 
 ## Direct vs. Transitive (Inherited) Summary
 

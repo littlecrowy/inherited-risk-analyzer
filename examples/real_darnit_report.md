@@ -1,4 +1,4 @@
-# Inherited Supply Chain Risk Report: `C:\Users\klein\.gemini\antigravity\scratch\inherited-risk-analyzer\scan_targets\darnit`
+# Inherited Supply Chain Risk Report: `darnitdevorg/darnit (PyPI)`
 
 ## Direct vs. Transitive (Inherited) Summary
 

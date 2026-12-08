@@ -248,3 +248,57 @@ def test_analyze_sbom_separates_osv_errors_from_zero_vulns() -> None:
     assert report["components"][0]["osv_status"] == "ERROR"
     md = render_markdown_report(report)
     assert "ERROR (timeout)" in md
+
+
+def test_classification_source_provenance_and_gomod_unknown_depth() -> None:
+    rooted = _sample_chain_sbom()
+    rooted_nodes = {n.bom_ref: n for n in parse_cyclonedx_sbom(rooted)}
+    assert rooted_nodes["a"].classification_source == "cyclonedx_root_bfs"
+    assert rooted_nodes["b"].min_depth == 2
+
+    flat_go = {
+        "bomFormat": "CycloneDX",
+        "metadata": {"component": {"bom-ref": "dir-1", "name": "repo"}},
+        "components": [
+            {"bom-ref": "m1", "type": "library", "name": "github.com/org/direct"},
+            {"bom-ref": "m2", "type": "library", "name": "github.com/org/indirect"},
+        ],
+        "dependencies": [],
+    }
+    go_nodes = {
+        n.name: n
+        for n in parse_cyclonedx_sbom(flat_go, direct_names={"github.com/org/direct"})
+    }
+    assert go_nodes["github.com/org/direct"].relationship == "DIRECT"
+    assert go_nodes["github.com/org/direct"].min_depth == 1
+    assert go_nodes["github.com/org/direct"].classification_source == "gomod_manifest_inference"
+    assert go_nodes["github.com/org/indirect"].relationship == "TRANSITIVE"
+    assert go_nodes["github.com/org/indirect"].min_depth is None
+    assert go_nodes["github.com/org/indirect"].classification_source == "gomod_manifest_inference"
+
+
+def test_sensitivity_bounds_distinguish_robust_vs_sensitive_drops() -> None:
+    from inherited_risk.analyzer import EvaluatedComponent, compute_sensitivity_bounds
+
+    # Robust case (like axios): 1/1 direct scored 7.4, 2/3 transitive scored 4.0 -> upper bound (8+10)/3 = 6.0 < 7.4
+    d_robust = compute_sensitivity_bounds(
+        [EvaluatedComponent("d1", "1.0", "DIRECT", 1, None, None, 7.4, None, {}, [])]
+    )
+    t_robust = compute_sensitivity_bounds([
+        EvaluatedComponent("t1", "1.0", "TRANSITIVE", 2, None, None, 4.0, None, {}, []),
+        EvaluatedComponent("t2", "1.0", "TRANSITIVE", 2, None, None, 4.0, None, {}, []),
+        EvaluatedComponent("t3", "1.0", "TRANSITIVE", 2, None, None, None, None, {}, []),
+    ])
+    assert d_robust["lower_bound_mean"] == 7.4
+    assert t_robust["upper_bound_mean"] == 6.0
+    assert d_robust["lower_bound_mean"] > t_robust["upper_bound_mean"]
+
+    # Sensitive case (like darnit): 1/4 direct scored 7.0 -> lower bound 1.75 < transitive upper bound
+    d_sens = compute_sensitivity_bounds([
+        EvaluatedComponent("d1", "1.0", "DIRECT", 1, None, None, 7.0, None, {}, []),
+        EvaluatedComponent("d2", "1.0", "DIRECT", 1, None, None, None, None, {}, []),
+        EvaluatedComponent("d3", "1.0", "DIRECT", 1, None, None, None, None, {}, []),
+        EvaluatedComponent("d4", "1.0", "DIRECT", 1, None, None, None, None, {}, []),
+    ])
+    assert d_sens["lower_bound_mean"] == 1.75
+    assert d_sens["upper_bound_mean"] == 9.25

@@ -33,6 +33,33 @@ class EvaluatedComponent:
     osv_status: str = "OK"  # "OK", "ERROR", or "SKIPPED"
     osv_error: str | None = None
     scorecard_error: str | None = None
+    classification_source: str = "unclassified"
+
+
+def compute_sensitivity_bounds(items: list[EvaluatedComponent]) -> dict[str, Any]:
+    """Compute worst-case (unscored=0) and best-case (unscored=10) Scorecard mean bounds."""
+    n = len(items)
+    scores = [c.scorecard_score for c in items if c.scorecard_score is not None]
+    k = len(scores)
+    if n == 0:
+        return {
+            "component_count": 0,
+            "scored_count": 0,
+            "coverage_rate": 0.0,
+            "observed_mean": None,
+            "lower_bound_mean": None,
+            "upper_bound_mean": None,
+        }
+    total_observed = sum(scores)
+    missing = n - k
+    return {
+        "component_count": n,
+        "scored_count": k,
+        "coverage_rate": round(k / n, 3),
+        "observed_mean": round(total_observed / k, 2) if k else None,
+        "lower_bound_mean": round(total_observed / n, 2),
+        "upper_bound_mean": round((total_observed + 10.0 * missing) / n, 2),
+    }
 
 
 def _summarize_tier(items: list[EvaluatedComponent]) -> dict[str, Any]:
@@ -72,6 +99,7 @@ def analyze_sbom(
     repo_resolver: Callable[[str], str | None] | None = resolve_github_from_purl,
     max_workers: int = 12,
     direct_names: set[str] | None = None,
+    application_name: str | None = None,
 ) -> dict[str, Any]:
     """Evaluate direct vs. transitive (inherited) supply chain risk for a CycloneDX SBOM."""
     nodes: list[ComponentNode] = parse_cyclonedx_sbom(sbom, direct_names=direct_names)
@@ -140,6 +168,7 @@ def analyze_sbom(
                 osv_status=osv_status,
                 osv_error=osv_error,
                 scorecard_error=sc.error if sc else None,
+                classification_source=node.classification_source,
             )
         )
 
@@ -148,6 +177,16 @@ def analyze_sbom(
     unreachable_items = [c for c in evaluated if c.relationship == "UNREACHABLE"]
     direct_summary = _summarize_tier(direct_items)
     transitive_summary = _summarize_tier(transitive_items)
+    direct_bounds = compute_sensitivity_bounds(direct_items)
+    transitive_bounds = compute_sensitivity_bounds(transitive_items)
+    drop_robust: bool | None = None
+    if (
+        direct_bounds["lower_bound_mean"] is not None
+        and transitive_bounds["upper_bound_mean"] is not None
+    ):
+        drop_robust = (
+            direct_bounds["lower_bound_mean"] > transitive_bounds["upper_bound_mean"]
+        )
 
     inherited_gap: float | None = None
     if (
@@ -164,8 +203,8 @@ def analyze_sbom(
         if c.scorecard_score is None and c.osv_status == "OK"
     )
 
-    root_name = ((sbom.get("metadata") or {}).get("component") or {}).get(
-        "name", "unknown-app"
+    root_name = application_name or (
+        ((sbom.get("metadata") or {}).get("component") or {}).get("name", "unknown-app")
     )
 
     return {
@@ -177,6 +216,11 @@ def analyze_sbom(
             "inherited_risk_gap_mean_to_min": inherited_gap,
             "unscored_transitive_osv_vulns": unscored_transitive_vulns,
             "top_weak_transitive_checks": dict(low_check_counter.most_common(6)),
+            "sensitivity": {
+                "direct": direct_bounds,
+                "transitive": transitive_bounds,
+                "drop_robust_to_missingness": drop_robust,
+            },
         },
         "components": [asdict(c) for c in evaluated],
     }
@@ -200,12 +244,21 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         f"| Transitive (depth >= 2) | {t['component_count']} | {t['scored_count']}/{t['component_count']} | {t['mean_scorecard'] if t['mean_scorecard'] is not None else 'N/A'} | {t['min_scorecard'] if t['min_scorecard'] is not None else 'N/A'} | {t['osv_checked_count']}/{t['component_count']} | {t['total_osv_vulns']} |",
         "",
         f"- **Inherited Risk Gap (Direct Mean - Transitive Min):** `{gap if gap is not None else 'N/A'}`",
+    ]
+    sens = report["summary"].get("sensitivity") or {}
+    db = sens.get("direct") or {}
+    tb = sens.get("transitive") or {}
+    if db.get("lower_bound_mean") is not None and tb.get("lower_bound_mean") is not None:
+        lines.append(
+            f"- **Scorecard Missing-Data Sensitivity Bounds (`[0, 10]`):** Direct `[{db['lower_bound_mean']}, {db['upper_bound_mean']}]` vs. Transitive `[{tb['lower_bound_mean']}, {tb['upper_bound_mean']}]` (Drop robust: `{sens.get('drop_robust_to_missingness')}`)"
+        )
+    lines.extend([
         "",
         "## Component Breakdown",
         "",
         "| Component | Version | Tier | Depth | GitHub Repo | Scorecard | OSV Vulns |",
         "| --- | --- | --- | ---: | --- | ---: | ---: |",
-    ]
+    ])
 
     for comp in report["components"]:
         sc_str = (

@@ -95,7 +95,7 @@ def classify_unscored_component(
 def main() -> None:
     root = Path(__file__).resolve().parent.parent
     sbom_dir = root / "examples" / "real_sboms"
-    gomod_path = root / "scan_targets" / "scorecard" / "go.mod"
+    gomod_path = sbom_dir / "ossf_scorecard.go.mod"
     go_direct = parse_gomod_direct_modules(gomod_path.read_text(encoding="utf-8"))
     token = _get_gh_token()
     snapshot_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -131,7 +131,12 @@ def main() -> None:
     for label, sbom_path, md_out, direct_names in targets:
         t0 = time.perf_counter()
         sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
-        report = analyze_sbom(sbom, max_workers=16, direct_names=direct_names)
+        report = analyze_sbom(
+            sbom,
+            max_workers=16,
+            direct_names=direct_names,
+            application_name=label,
+        )
         elapsed = round(time.perf_counter() - t0, 1)
         md_out.write_text(render_markdown_report(report), encoding="utf-8")
 

@@ -1,4 +1,4 @@
-# Inherited Supply Chain Risk Report: `C:\Users\klein\.gemini\antigravity\scratch\inherited-risk-analyzer\scan_targets\scorecard`
+# Inherited Supply Chain Risk Report: `ossf/scorecard (Go)`
 
 ## Direct vs. Transitive (Inherited) Summary
 
