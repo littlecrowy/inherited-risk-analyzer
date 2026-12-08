@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from statistics import mean
 from typing import Any, Callable
@@ -44,36 +45,48 @@ def analyze_sbom(
     scorecard_fetcher: Callable[[str], ScorecardResult] = fetch_scorecard,
     osv_fetcher: Callable[[list[str]], dict[str, list[str]]] = fetch_osv_batch,
     repo_resolver: Callable[[str], str | None] | None = resolve_github_from_purl,
+    max_workers: int = 12,
+    direct_names: set[str] | None = None,
 ) -> dict[str, Any]:
     """Evaluate direct vs. transitive (inherited) supply chain risk for a CycloneDX SBOM."""
-    nodes: list[ComponentNode] = parse_cyclonedx_sbom(sbom)
-    purls = [n.purl for n in nodes if n.purl and n.relationship != "ROOT"]
+    nodes: list[ComponentNode] = parse_cyclonedx_sbom(sbom, direct_names=direct_names)
+    non_root = [n for n in nodes if n.relationship != "ROOT"]
+    purls = [n.purl for n in non_root if n.purl]
     osv_map = osv_fetcher(purls) if purls else {}
 
-    scorecard_cache: dict[str, ScorecardResult] = {}
+    # 1. Resolve missing GitHub repos from PURLs concurrently.
+    purls_to_resolve = sorted(
+        {n.purl for n in non_root if not n.github_repo and n.purl}
+    )
     repo_cache: dict[str, str | None] = {}
+    if purls_to_resolve and repo_resolver is not None:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            resolved_vals = list(pool.map(repo_resolver, purls_to_resolve))
+        repo_cache = dict(zip(purls_to_resolve, resolved_vals))
+
+    node_repos: dict[str, str | None] = {}
+    for node in non_root:
+        node_repos[node.bom_ref] = node.github_repo or (
+            repo_cache.get(node.purl) if node.purl else None
+        )
+
+    # 2. Fetch OpenSSF Scorecard results concurrently for all unique GitHub repos.
+    unique_repos = sorted({r for r in node_repos.values() if r})
+    scorecard_cache: dict[str, ScorecardResult] = {}
+    if unique_repos:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            sc_results = list(pool.map(scorecard_fetcher, unique_repos))
+        scorecard_cache = dict(zip(unique_repos, sc_results))
+
     evaluated: list[EvaluatedComponent] = []
     low_check_counter: Counter[str] = Counter()
 
-    for node in nodes:
-        if node.relationship == "ROOT":
-            continue
-
-        github_repo = node.github_repo
-        if not github_repo and node.purl and repo_resolver is not None:
-            if node.purl not in repo_cache:
-                repo_cache[node.purl] = repo_resolver(node.purl)
-            github_repo = repo_cache[node.purl]
-
-        sc: ScorecardResult | None = None
-        if github_repo:
-            if github_repo not in scorecard_cache:
-                scorecard_cache[github_repo] = scorecard_fetcher(github_repo)
-            sc = scorecard_cache[github_repo]
+    for node in non_root:
+        github_repo = node_repos[node.bom_ref]
+        sc = scorecard_cache.get(github_repo) if github_repo else None
 
         weakest: dict[str, int] = {}
         if sc and sc.checks:
-            # Keep checks with valid non-negative scores <= 5 to surface real risk areas.
             weakest = {
                 k: v
                 for k, v in sorted(sc.checks.items(), key=lambda kv: kv[1])
@@ -101,6 +114,7 @@ def analyze_sbom(
 
     direct_items = [c for c in evaluated if c.relationship == "DIRECT"]
     transitive_items = [c for c in evaluated if c.relationship == "TRANSITIVE"]
+    unreachable_items = [c for c in evaluated if c.relationship == "UNREACHABLE"]
     direct_summary = _summarize_tier(direct_items)
     transitive_summary = _summarize_tier(transitive_items)
 
@@ -126,6 +140,7 @@ def analyze_sbom(
         "summary": {
             "direct": direct_summary,
             "transitive": transitive_summary,
+            "unreachable_count": len(unreachable_items),
             "inherited_risk_gap_mean_to_min": inherited_gap,
             "unscored_transitive_osv_vulns": unscored_transitive_vulns,
             "top_weak_transitive_checks": dict(low_check_counter.most_common(6)),

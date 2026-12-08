@@ -1,68 +1,48 @@
 # Inherited Supply Chain Risk Analyzer
 
-A lightweight, zero-dependency Python tool for measuring **direct vs. inherited (transitive) supply chain risk across open-source ecosystems** from CycloneDX SBOMs using live **PyPI / npm registry resolution**, **OpenSSF Scorecard**, and **OSV.dev** data.
+A lightweight, zero-dependency Python tool for measuring **direct vs. inherited (transitive) supply chain risk across Go, PyPI, and npm ecosystems** from real **Anchore Syft** CycloneDX SBOMs using live **PyPI / npm registry resolution**, **OpenSSF Scorecard**, and **OSV.dev** APIs.
 
-Built as an empirical prototype aligned with the OpenSSF BEAR mentorship topic: *Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*.
+Built as an empirical prototype for the OpenSSF BEAR mentorship topic: *Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*.
 
-## Key Capabilities
+## Real-World Syft Benchmark (378 Dependencies Across Go, PyPI & npm)
 
-- **Order-Independent CycloneDX SBOM Parser (`src/inherited_risk/sbom_parser.py`):** Builds a complete adjacency graph before running shortest-path BFS from `metadata.component`, guaranteeing `DIRECT` (depth = 1) vs. `TRANSITIVE` (depth >= 2) classification is invariant to `dependencies` array ordering and resilient to dependency cycles.
-- **Automatic PURL-to-GitHub Resolution (`src/inherited_risk/registry_resolver.py`):** Automatically resolves missing VCS coordinates for `pkg:pypi/...`, `pkg:npm/...`, and `pkg:golang/github.com/...` directly from live PyPI and npm registry APIs (no hardcoded GitHub URLs required).
-- **Live OpenSSF Scorecard & OSV.dev Integration (`src/inherited_risk/risk_clients.py`):** Fetches repository security posture, check-level weaknesses, and OSV vulnerability counts per PURL.
-- **Cross-Ecosystem Risk Benchmarking (`examples/benchmark.py`):** Compares direct vs. transitive Scorecard coverage, weakest-link risk gaps, recurring failing checks, and OSV vulnerability exposure across ecosystems.
+Generated via `PYTHONPATH=src python examples/real_benchmark.py` on **Syft v1.57.2** CycloneDX JSON scans of three live open-source repositories (`ossf/scorecard`, `darnitdevorg/darnit`, and `axios/axios`):
 
-## Cross-Ecosystem Live Benchmark (PyPI vs. npm)
-
-Generated via `PYTHONPATH=src python examples/benchmark.py` against live npm Registry, OpenSSF Scorecard, and OSV.dev APIs:
-
-| Ecosystem | Direct / Transitive Deps | Direct Mean / Transitive Mean (Min) Scorecard | Transitive Scorecard Coverage | Direct / Transitive OSV Vulns | OSV Vulns in Unscored Transitive Deps |
-| --- | --- | --- | --- | --- | ---: |
-| PyPI (Python Web) | 2 / 6 | 7.4 / 8.23 (min 7.3) | 3/6 (50%) | 8 / 42 | 22 |
-| npm (Node.js API) | 2 / 6 | 8.15 / 5.65 (min 2.8) | 6/6 (100%) | 32 / 9 | 0 |
+| Target Project (Ecosystem) | Direct / Transitive | Direct / Transitive Mean (Min) Scorecard | Transitive Scorecard Coverage | Direct / Transitive OSV Vulns | Unscored Transitive OSV Vulns | Runtime |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Go (`ossf/scorecard`) | 44 / 184 | 5.82 / 4.94 (min 1.8) | 108/184 (59%) | 0 / 1 | 1 | 22.7s |
+| PyPI (`darnitdevorg/darnit`) | 9 / 115 | 7.05 / 6.33 (min 3.1) | 70/115 (61%) | 0 / 84 | 0 | 53.5s |
+| npm (`axios/axios`) | 1 / 25 | 7.40 / 4.01 (min 2.0) | 17/25 (68%) | 0 / 0 | 0 | 7.7s |
 
 ### Key Empirical Findings
 
-1. **Two Distinct Inherited-Risk Failure Modes Across Ecosystems:**
-   - **PyPI (`sample_flask_sbom.json`)** exhibits severe **Scorecard coverage blind spots**: 50% (3/6) of transitive packages (`werkzeug`, `jinja2`, `certifi`) returned `HTTP 404` from the public Scorecard API, yet those 3 unscored packages alone carry **22 of 42** transitive OSV vulnerabilities.
-   - **npm (`sample_node_sbom.json`, 100% auto-resolved from `registry.npmjs.org`)** exhibits **sharp posture degradation**: high-scoring direct dependencies (mean `8.15`) inherit transitive packages averaging `5.65` with a weakest-link score of **`2.8`** (a `5.35`-point inherited risk gap), and 3 of 6 transitive dependencies score `<= 5` on `Maintained`.
-2. **Recurring Weak Transitive Checks (`<= 5`):**
-   - **PyPI:** `CII-Best-Practices` (3), `Code-Review` (2), `SAST` (2), `Branch-Protection` (2), `Signed-Releases` (1)
-   - **npm:** `CII-Best-Practices` (6), `Fuzzing` (6), `Branch-Protection` (4), `Pinned-Dependencies` (4), `SAST` (3), `Maintained` (3)
+1. **Consistent Posture Degradation Across All Three Ecosystems:** Direct dependencies consistently outscore transitive dependencies (`5.82 -> 4.94` in Go, `7.05 -> 6.33` in PyPI, `7.40 -> 4.01` in npm), with weakest-link transitive scores dropping as low as **`1.8`** (Go) and **`2.0`** (npm).
+2. **100% Transitive OSV Concentration:** Across all 378 scanned dependencies, **85 of 85** known OSV vulnerabilities (`84` in `darnit`, `1` in `scorecard`) reside exclusively in transitive dependencies (`0` in direct dependencies).
+3. **32%–41% Scorecard Coverage Blind Spots:** Between 32% and 41% of transitive dependencies across Go, PyPI, and npm have no public Scorecard API record (`HTTP 404` or non-GitHub VCS), showing why inherited-risk metrics must report coverage gaps alongside score averages.
+4. **Real-World Syft v1.57.2 Ingestion Quirks:**
+   - Across all three directory scans, `metadata.component.bom-ref` was a synthetic directory hash absent from `dependencies[]`, requiring in-degree-0 root inference (`sbom_parser.py`).
+   - For Go (`ossf/scorecard`, 228 modules), Syft emitted `dependencies: []` (zero edges), requiring `go.mod` (`// indirect`) enrichment to recover direct vs. transitive classification.
 
-See full generated reports in [`examples/ecosystem_comparison.md`](examples/ecosystem_comparison.md), [`examples/sample_report.md`](examples/sample_report.md), and [`examples/sample_node_report.md`](examples/sample_node_report.md).
+See full generated reports in [`examples/real_ecosystem_benchmark.md`](examples/real_ecosystem_benchmark.md), [`examples/real_scorecard_report.md`](examples/real_scorecard_report.md), [`examples/real_darnit_report.md`](examples/real_darnit_report.md), and [`examples/real_axios_report.md`](examples/real_axios_report.md).
+
+## Key Capabilities
+
+- **Order-Independent & Syft-Aware CycloneDX Parser (`src/inherited_risk/sbom_parser.py`):** Handles rooted CycloneDX graphs, unrooted Syft directory scans (in-degree-0 inference), flat Go SBOMs (`go.mod` direct/indirect enrichment), array-order invariance, and dependency cycles.
+- **Automatic PURL-to-GitHub Resolution (`src/inherited_risk/registry_resolver.py`):** Dynamically resolves `pkg:pypi/...`, `pkg:npm/...`, and `pkg:golang/github.com/...` PURLs against live PyPI and npm registry APIs.
+- **Concurrent Scorecard & OSV.dev Evaluation (`src/inherited_risk/analyzer.py`):** Uses `ThreadPoolExecutor` to evaluate hundreds of dependencies in seconds, tracking per-tier means/minimums, coverage gaps, and recurring low-scoring Scorecard checks (`<= 5`).
 
 ## Quickstart
 
 ```bash
-# Run unit tests (Python 3.10+)
+# Run unit tests (Python 3.10+, 8 tests)
 PYTHONPATH=src pytest -v
 
-# Analyze a single CycloneDX JSON SBOM
-PYTHONPATH=src python -m inherited_risk.cli examples/sample_node_sbom.json \
-  --md-out examples/sample_node_report.md
+# Analyze any CycloneDX JSON SBOM
+PYTHONPATH=src python -m inherited_risk.cli examples/real_sboms/axios_syft.cdx.json \
+  --md-out examples/real_axios_report.md
 
-# Run the live PyPI vs. npm cross-ecosystem benchmark
-PYTHONPATH=src python examples/benchmark.py
-```
-
-## Project Structure
-
-```text
-├── examples/
-│   ├── benchmark.py               # Live PyPI vs. npm cross-ecosystem benchmark runner
-│   ├── ecosystem_comparison.md    # Generated cross-ecosystem empirical comparison
-│   ├── sample_flask_sbom.json     # Sample PyPI CycloneDX 1.6 SBOM (root-last ordering)
-│   ├── sample_node_sbom.json      # Sample npm CycloneDX 1.6 SBOM (no hardcoded GitHub URLs)
-│   ├── sample_report.md           # Generated PyPI report
-│   └── sample_node_report.md      # Generated npm report
-├── src/inherited_risk/
-│   ├── sbom_parser.py             # Order-independent BFS CycloneDX graph parser
-│   ├── registry_resolver.py       # Live PyPI, npm, and Go PURL-to-GitHub resolver
-│   ├── risk_clients.py            # OpenSSF Scorecard & OSV.dev API clients
-│   ├── analyzer.py                # Tiered risk aggregation, check analytics & Markdown renderer
-│   └── cli.py                     # CLI entrypoint
-└── tests/
-    └── test_analyzer.py           # Unit tests (order invariance, cycles, PURL resolution, risk metrics)
+# Re-run the live 378-package Go/PyPI/npm benchmark
+PYTHONPATH=src python examples/real_benchmark.py
 ```
 
 ## License

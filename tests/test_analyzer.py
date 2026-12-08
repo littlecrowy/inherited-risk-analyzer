@@ -164,3 +164,36 @@ def test_analyze_sbom_uses_purl_resolver_when_external_refs_missing() -> None:
     )
     assert report["components"][0]["github_repo"] == "expressjs/express"
     assert report["components"][0]["scorecard_score"] == 7.5
+
+
+def test_syft_unrooted_sbom_infers_direct_roots_and_skips_files() -> None:
+    syft_like = {
+        "bomFormat": "CycloneDX",
+        "metadata": {"component": {"bom-ref": "dir-hash-123", "type": "file", "name": "."}},
+        "components": [
+            {"bom-ref": "lockfile-1", "type": "file", "name": "uv.lock"},
+            {"bom-ref": "pkg-a", "type": "library", "name": "alpha", "version": "1.0"},
+            {"bom-ref": "pkg-b", "type": "library", "name": "beta", "version": "2.0"},
+        ],
+        "dependencies": [{"ref": "pkg-a", "dependsOn": ["pkg-b"]}],
+    }
+    nodes = parse_cyclonedx_sbom(syft_like)
+    by_ref = {n.bom_ref: n for n in nodes}
+    assert "lockfile-1" not in by_ref
+    assert by_ref["pkg-a"].relationship == "DIRECT"
+    assert by_ref["pkg-b"].relationship == "TRANSITIVE"
+
+
+def test_parse_gomod_direct_modules() -> None:
+    from inherited_risk.sbom_parser import parse_gomod_direct_modules
+
+    sample = """
+    module github.com/ossf/scorecard
+    require (
+        github.com/google/go-github/v53 v53.2.0
+        golang.org/x/sys v0.20.0 // indirect
+    )
+    require github.com/spf13/cobra v1.8.0
+    """
+    direct = parse_gomod_direct_modules(sample)
+    assert direct == {"github.com/google/go-github/v53", "github.com/spf13/cobra"}

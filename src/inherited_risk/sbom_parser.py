@@ -1,4 +1,4 @@
-"""Order-independent CycloneDX SBOM dependency graph parser."""
+"""Order-independent CycloneDX SBOM dependency graph parser (including Syft output)."""
 
 from __future__ import annotations
 
@@ -35,12 +35,46 @@ def extract_github_repo(component: dict[str, Any]) -> str | None:
     return None
 
 
-def parse_cyclonedx_sbom(sbom: dict[str, Any]) -> list[ComponentNode]:
-    """Parse a CycloneDX JSON SBOM and classify dependencies via BFS from root.
+def parse_gomod_direct_modules(gomod_text: str) -> set[str]:
+    """Extract direct (non-'// indirect') module paths from a Go go.mod file."""
+    direct: set[str] = set()
+    in_require_block = False
+    for raw_line in gomod_text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("//"):
+            continue
+        if line.startswith("require ("):
+            in_require_block = True
+            continue
+        if in_require_block and line == ")":
+            in_require_block = False
+            continue
+        if line.startswith("require ") and "(" not in line:
+            rest = line[len("require ") :].strip()
+            if "// indirect" not in rest:
+                parts = rest.split()
+                if parts:
+                    direct.add(parts[0])
+            continue
+        if in_require_block and "// indirect" not in line:
+            parts = line.split()
+            if parts:
+                direct.add(parts[0])
+    return direct
 
-    Using a complete adjacency map before BFS guarantees that dependency depth
-    and DIRECT/TRANSITIVE classification are completely invariant to the order
-    of entries in the top-level ``dependencies`` array.
+
+def parse_cyclonedx_sbom(
+    sbom: dict[str, Any],
+    direct_names: set[str] | None = None,
+) -> list[ComponentNode]:
+    """Parse a CycloneDX JSON SBOM and classify dependencies via order-independent BFS.
+
+    Supports three real-world SBOM topologies:
+    1. Standard rooted CycloneDX where ``metadata.component.bom-ref`` appears in ``dependencies``.
+    2. Syft directory scans where ``metadata.component`` is a synthetic directory ref omitted
+       from ``dependencies`` (direct roots inferred as library nodes with in-degree 0).
+    3. Flat SBOMs with an empty ``dependencies`` array (such as Syft Go scans), optionally
+       classified using ``direct_names`` extracted from the ecosystem manifest (e.g. ``go.mod``).
     """
     metadata_comp = (sbom.get("metadata") or {}).get("component") or {}
     root_ref: str | None = metadata_comp.get("bom-ref") or metadata_comp.get("name")
@@ -48,23 +82,33 @@ def parse_cyclonedx_sbom(sbom: dict[str, Any]) -> list[ComponentNode]:
     raw_components: dict[str, dict[str, Any]] = {}
     if root_ref:
         raw_components[root_ref] = metadata_comp
+
+    library_refs: set[str] = set()
     for comp in sbom.get("components", []) or []:
+        # Skip non-package file entries emitted by Syft (e.g., lockfile artifacts).
+        if comp.get("type") == "file":
+            continue
         ref = comp.get("bom-ref") or comp.get("name")
         if ref:
             raw_components[ref] = comp
+            library_refs.add(ref)
 
     # Build full adjacency list first so array ordering never affects classification.
     adjacency: dict[str, list[str]] = {}
+    in_degree: dict[str, int] = {ref: 0 for ref in library_refs}
     for dep_entry in sbom.get("dependencies", []) or []:
         src = dep_entry.get("ref")
         if not src:
             continue
         targets = dep_entry.get("dependsOn") or []
         adjacency.setdefault(src, []).extend(targets)
+        for tgt in targets:
+            if tgt in in_degree:
+                in_degree[tgt] += 1
 
-    # Shortest-path BFS from root handles cycles and diamond dependencies cleanly.
     depths: dict[str, int] = {}
-    if root_ref:
+    if root_ref and root_ref in adjacency:
+        # Mode 1: Standard rooted CycloneDX graph
         depths[root_ref] = 0
         queue: deque[str] = deque([root_ref])
         while queue:
@@ -74,6 +118,32 @@ def parse_cyclonedx_sbom(sbom: dict[str, Any]) -> list[ComponentNode]:
                 if neighbor not in depths:
                     depths[neighbor] = next_depth
                     queue.append(neighbor)
+    elif adjacency:
+        # Mode 2: Syft directory scan (no root edge in dependencies[])
+        if root_ref:
+            depths[root_ref] = 0
+        # Library nodes with in-degree 0 are top-level (DIRECT, depth=1)
+        roots = [ref for ref, deg in in_degree.items() if deg == 0]
+        queue = deque(roots)
+        for r in roots:
+            depths[r] = 1
+        while queue:
+            current = queue.popleft()
+            next_depth = depths[current] + 1
+            for neighbor in adjacency.get(current, []):
+                if neighbor not in depths:
+                    depths[neighbor] = next_depth
+                    queue.append(neighbor)
+    elif direct_names is not None:
+        # Mode 3: Flat SBOM (e.g., Syft Go scan) enriched with manifest direct set
+        if root_ref:
+            depths[root_ref] = 0
+        for ref in library_refs:
+            name = raw_components[ref].get("name") or ref
+            depths[ref] = 1 if name in direct_names else 2
+    else:
+        if root_ref:
+            depths[root_ref] = 0
 
     nodes: list[ComponentNode] = []
     for ref, comp in sorted(raw_components.items()):
