@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import asdict, dataclass
 from statistics import mean
 from typing import Any, Callable
 
+from .registry_resolver import resolve_github_from_purl
 from .risk_clients import ScorecardResult, fetch_osv_batch, fetch_scorecard
 from .sbom_parser import ComponentNode, parse_cyclonedx_sbom
 
@@ -41,6 +43,7 @@ def analyze_sbom(
     sbom: dict[str, Any],
     scorecard_fetcher: Callable[[str], ScorecardResult] = fetch_scorecard,
     osv_fetcher: Callable[[list[str]], dict[str, list[str]]] = fetch_osv_batch,
+    repo_resolver: Callable[[str], str | None] | None = resolve_github_from_purl,
 ) -> dict[str, Any]:
     """Evaluate direct vs. transitive (inherited) supply chain risk for a CycloneDX SBOM."""
     nodes: list[ComponentNode] = parse_cyclonedx_sbom(sbom)
@@ -48,17 +51,25 @@ def analyze_sbom(
     osv_map = osv_fetcher(purls) if purls else {}
 
     scorecard_cache: dict[str, ScorecardResult] = {}
+    repo_cache: dict[str, str | None] = {}
     evaluated: list[EvaluatedComponent] = []
+    low_check_counter: Counter[str] = Counter()
 
     for node in nodes:
         if node.relationship == "ROOT":
             continue
 
+        github_repo = node.github_repo
+        if not github_repo and node.purl and repo_resolver is not None:
+            if node.purl not in repo_cache:
+                repo_cache[node.purl] = repo_resolver(node.purl)
+            github_repo = repo_cache[node.purl]
+
         sc: ScorecardResult | None = None
-        if node.github_repo:
-            if node.github_repo not in scorecard_cache:
-                scorecard_cache[node.github_repo] = scorecard_fetcher(node.github_repo)
-            sc = scorecard_cache[node.github_repo]
+        if github_repo:
+            if github_repo not in scorecard_cache:
+                scorecard_cache[github_repo] = scorecard_fetcher(github_repo)
+            sc = scorecard_cache[github_repo]
 
         weakest: dict[str, int] = {}
         if sc and sc.checks:
@@ -68,6 +79,9 @@ def analyze_sbom(
                 for k, v in sorted(sc.checks.items(), key=lambda kv: kv[1])
                 if 0 <= v <= 5
             }
+            if node.relationship == "TRANSITIVE":
+                for check_name in weakest:
+                    low_check_counter[check_name] += 1
 
         evaluated.append(
             EvaluatedComponent(
@@ -76,7 +90,7 @@ def analyze_sbom(
                 relationship=node.relationship,
                 min_depth=node.min_depth,
                 purl=node.purl,
-                github_repo=node.github_repo,
+                github_repo=github_repo,
                 scorecard_score=sc.score if sc else None,
                 scorecard_date=sc.date if sc else None,
                 weakest_checks=weakest,
@@ -99,6 +113,10 @@ def analyze_sbom(
             direct_summary["mean_scorecard"] - transitive_summary["min_scorecard"], 2
         )
 
+    unscored_transitive_vulns = sum(
+        len(c.osv_vuln_ids) for c in transitive_items if c.scorecard_score is None
+    )
+
     root_name = ((sbom.get("metadata") or {}).get("component") or {}).get(
         "name", "unknown-app"
     )
@@ -109,6 +127,8 @@ def analyze_sbom(
             "direct": direct_summary,
             "transitive": transitive_summary,
             "inherited_risk_gap_mean_to_min": inherited_gap,
+            "unscored_transitive_osv_vulns": unscored_transitive_vulns,
+            "top_weak_transitive_checks": dict(low_check_counter.most_common(6)),
         },
         "components": [asdict(c) for c in evaluated],
     }

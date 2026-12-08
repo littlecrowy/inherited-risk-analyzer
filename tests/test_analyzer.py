@@ -122,3 +122,45 @@ def test_analyze_sbom_computes_inherited_risk_gap_and_renders_markdown() -> None
     assert "# Inherited Supply Chain Risk Report: `app`" in md
     assert "Inherited Risk Gap (Direct Mean - Transitive Min)" in md
     assert "`5.0`" in md
+    assert report["summary"]["top_weak_transitive_checks"] == {
+        "Code-Review": 1,
+        "Maintained": 1,
+    }
+
+
+def test_registry_resolver_url_and_purl_normalization() -> None:
+    from inherited_risk.registry_resolver import (
+        normalize_github_url,
+        parse_purl,
+        resolve_github_from_purl,
+    )
+
+    assert normalize_github_url("git+https://github.com/expressjs/express.git") == "expressjs/express"
+    assert normalize_github_url("git@github.com:axios/axios.git") == "axios/axios"
+    assert normalize_github_url("github:debug-js/debug") == "debug-js/debug"
+    assert normalize_github_url("https://github.com/sponsors/someone") is None
+
+    assert parse_purl("pkg:pypi/flask@3.0.3") == ("pypi", "flask")
+    assert parse_purl("pkg:npm/%40types/node@20.1.0") == ("npm", "@types/node")
+    assert resolve_github_from_purl("pkg:golang/github.com/gin-gonic/gin@v1.10.0") == "gin-gonic/gin"
+
+
+def test_analyze_sbom_uses_purl_resolver_when_external_refs_missing() -> None:
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {"component": {"bom-ref": "app", "name": "app"}},
+        "components": [
+            {"bom-ref": "x", "name": "express", "version": "4.19.2", "purl": "pkg:npm/express@4.19.2"}
+        ],
+        "dependencies": [{"ref": "app", "dependsOn": ["x"]}],
+    }
+
+    report = analyze_sbom(
+        sbom,
+        scorecard_fetcher=lambda repo: ScorecardResult(repo, 7.5, "2026-12-01", {}),
+        osv_fetcher=lambda purls: {p: [] for p in purls},
+        repo_resolver=lambda purl: "expressjs/express",
+    )
+    assert report["components"][0]["github_repo"] == "expressjs/express"
+    assert report["components"][0]["scorecard_score"] == 7.5

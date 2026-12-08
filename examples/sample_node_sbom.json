@@ -1,0 +1,93 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "bom-ref": "sample-node-api",
+      "type": "application",
+      "name": "sample-node-api",
+      "version": "1.0.0"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:npm/express@4.19.2",
+      "type": "library",
+      "name": "express",
+      "version": "4.19.2",
+      "purl": "pkg:npm/express@4.19.2"
+    },
+    {
+      "bom-ref": "pkg:npm/axios@1.6.8",
+      "type": "library",
+      "name": "axios",
+      "version": "1.6.8",
+      "purl": "pkg:npm/axios@1.6.8"
+    },
+    {
+      "bom-ref": "pkg:npm/body-parser@1.20.2",
+      "type": "library",
+      "name": "body-parser",
+      "version": "1.20.2",
+      "purl": "pkg:npm/body-parser@1.20.2"
+    },
+    {
+      "bom-ref": "pkg:npm/qs@6.11.0",
+      "type": "library",
+      "name": "qs",
+      "version": "6.11.0",
+      "purl": "pkg:npm/qs@6.11.0"
+    },
+    {
+      "bom-ref": "pkg:npm/send@0.18.0",
+      "type": "library",
+      "name": "send",
+      "version": "0.18.0",
+      "purl": "pkg:npm/send@0.18.0"
+    },
+    {
+      "bom-ref": "pkg:npm/follow-redirects@1.15.6",
+      "type": "library",
+      "name": "follow-redirects",
+      "version": "1.15.6",
+      "purl": "pkg:npm/follow-redirects@1.15.6"
+    },
+    {
+      "bom-ref": "pkg:npm/debug@2.6.9",
+      "type": "library",
+      "name": "debug",
+      "version": "2.6.9",
+      "purl": "pkg:npm/debug@2.6.9"
+    },
+    {
+      "bom-ref": "pkg:npm/ms@2.0.0",
+      "type": "library",
+      "name": "ms",
+      "version": "2.0.0",
+      "purl": "pkg:npm/ms@2.0.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:npm/debug@2.6.9",
+      "dependsOn": ["pkg:npm/ms@2.0.0"]
+    },
+    {
+      "ref": "pkg:npm/body-parser@1.20.2",
+      "dependsOn": ["pkg:npm/qs@6.11.0", "pkg:npm/debug@2.6.9"]
+    },
+    {
+      "ref": "pkg:npm/axios@1.6.8",
+      "dependsOn": ["pkg:npm/follow-redirects@1.15.6"]
+    },
+    {
+      "ref": "pkg:npm/express@4.19.2",
+      "dependsOn": ["pkg:npm/body-parser@1.20.2", "pkg:npm/send@0.18.0", "pkg:npm/qs@6.11.0"]
+    },
+    {
+      "ref": "sample-node-api",
+      "dependsOn": ["pkg:npm/express@4.19.2", "pkg:npm/axios@1.6.8"]
+    }
+  ]
+}
