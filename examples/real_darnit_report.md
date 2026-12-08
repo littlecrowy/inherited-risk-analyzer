@@ -5,7 +5,7 @@
 | Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Direct (depth = 1) | 9 | 2 | 7.05 | 6.8 | 0 |
-| Transitive (depth >= 2) | 115 | 70 | 6.33 | 3.1 | 84 |
+| Transitive (depth >= 2) | 115 | 71 | 6.34 | 3.1 | 84 |
 
 - **Inherited Risk Gap (Direct Mean - Transitive Min):** `3.95`
 
@@ -36,14 +36,14 @@
 | `darnit-mcp` | `0.1.1` | DIRECT | 1 | `kusari-oss/darnit` | N/A (HTTP 404) | 0 |
 | `darnit-reproducibility` | `0.1.1` | TRANSITIVE | 2 | `-` | N/A (no repo) | 0 |
 | `darnit-testchecks` | `0.1.0` | DIRECT | 1 | `-` | N/A (no repo) | 0 |
-| `distlib` | `0.4.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
+| `distlib` | `0.4.0` | TRANSITIVE | 4 | `pypa/distlib` | N/A (HTTP 404) | 0 |
 | `dnspython` | `2.9.2` | TRANSITIVE | 5 | `rthalley/dnspython` | 6.0 | 0 |
 | `docstring-parser` | `0.18.0` | TRANSITIVE | 5 | `rr-/docstring_parser` | 4.6 | 0 |
 | `email-validator` | `2.3.0` | TRANSITIVE | 4 | `JoshData/python-email-validator` | 4.8 | 0 |
 | `filelock` | `3.25.2` | TRANSITIVE | 4 | `tox-dev/filelock` | 7.8 | 36 |
 | `genai-prices` | `0.2.5` | TRANSITIVE | 4 | `pydantic/genai-prices` | N/A (HTTP 404) | 0 |
 | `google-re2` | `1.1.20251105` | TRANSITIVE | 4 | `google/re2` | 6.2 | 0 |
-| `griffelib` | `2.1.0` | TRANSITIVE | 4 | `mkdocstrings/griffe` | N/A (HTTP 404) | 0 |
+| `griffelib` | `2.1.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
 | `h11` | `0.16.0` | TRANSITIVE | 5 | `python-hyper/h11` | 4.4 | 0 |
 | `httpcore2` | `2.16.2` | TRANSITIVE | 4 | `pydantic/httpx2` | N/A (HTTP 404) | 0 |
 | `httpcore` | `1.0.9` | TRANSITIVE | 5 | `encode/httpcore` | 4.7 | 0 |
@@ -71,12 +71,12 @@
 | `mypy-extensions` | `1.1.0` | TRANSITIVE | 2 | `python/mypy_extensions` | 6.2 | 0 |
 | `mypy` | `1.20.0` | DIRECT | 1 | `python/mypy` | 6.8 | 0 |
 | `nodeenv` | `1.10.0` | TRANSITIVE | 3 | `ekalinin/nodeenv` | 4.5 | 0 |
-| `openai` | `3.60.0` | TRANSITIVE | 2 | `-` | N/A (no repo) | 0 |
+| `openai` | `3.60.0` | TRANSITIVE | 2 | `openai/openai-python` | 7.9 | 0 |
 | `opentelemetry-api` | `1.45.2` | TRANSITIVE | 4 | `open-telemetry/opentelemetry-python` | 8.0 | 0 |
 | `packaging` | `26.0` | TRANSITIVE | 3 | `pypa/packaging` | 8.8 | 0 |
 | `pathspec` | `1.0.4` | TRANSITIVE | 2 | `cpburnz/python-pathspec` | N/A (HTTP 404) | 0 |
 | `pendulum` | `3.2.0` | TRANSITIVE | 4 | `sdispater/pendulum` | 5.5 | 0 |
-| `platformdirs` | `4.9.4` | TRANSITIVE | 4 | `tox-dev/platformdirs` | 8.0 | 0 |
+| `platformdirs` | `4.9.4` | TRANSITIVE | 4 | `tox-dev/platformdirs` | 8.1 | 0 |
 | `pluggy` | `1.6.0` | TRANSITIVE | 3 | `pytest-dev/pluggy` | 7.4 | 0 |
 | `pre-commit` | `4.5.1` | TRANSITIVE | 2 | `pre-commit/pre-commit` | 4.5 | 0 |
 | `protobuf` | `7.34.1` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
@@ -114,14 +114,14 @@
 | `sigstore-models` | `0.0.6` | TRANSITIVE | 4 | `astral-sh/sigstore-models` | N/A (HTTP 404) | 0 |
 | `sigstore-rekor-types` | `0.0.18` | TRANSITIVE | 4 | `trailofbits/sigstore-rekor-types` | N/A (HTTP 404) | 0 |
 | `sigstore` | `4.5.0` | TRANSITIVE | 3 | `sigstore/sigstore-python` | 8.5 | 0 |
-| `six` | `1.17.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
+| `six` | `1.17.0` | TRANSITIVE | 4 | `benjaminp/six` | 3.7 | 0 |
 | `skills-ref` | `0.1.1` | DIRECT | 1 | `anthropics/agentskills` | N/A (HTTP 404) | 0 |
 | `sniffio` | `1.3.1` | TRANSITIVE | 3 | `python-trio/sniffio` | 4.0 | 0 |
 | `sse-starlette` | `3.3.4` | TRANSITIVE | 4 | `sysid/sse-starlette` | 4.4 | 0 |
 | `starlette` | `1.10.0` | TRANSITIVE | 4 | `Kludex/starlette` | N/A (HTTP 404) | 0 |
 | `strictyaml` | `1.7.3` | TRANSITIVE | 2 | `crdoconnor/strictyaml` | 3.1 | 0 |
 | `syrupy` | `5.2.0` | DIRECT | 1 | `syrupy-project/syrupy` | N/A (HTTP 404) | 0 |
-| `tiktoken` | `0.14.0` | TRANSITIVE | 4 | `openai/tiktoken` | 4.1 | 0 |
+| `tiktoken` | `0.14.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
 | `tomli` | `2.4.1` | TRANSITIVE | 4 | `hukkin/tomli` | 7.0 | 0 |
 | `tree-sitter-language-pack` | `1.5.0` | TRANSITIVE | 3 | `xberg-io/tree-sitter-language-pack` | N/A (HTTP 404) | 0 |
 | `tree-sitter` | `0.25.2` | TRANSITIVE | 3 | `tree-sitter/py-tree-sitter` | 4.6 | 0 |

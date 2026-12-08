@@ -1,0 +1,1288 @@
+{
+  "snapshot_utc": "2026-12-08T14:51:39Z",
+  "total_dependencies": 378,
+  "total_unscored_transitive": 128,
+  "aggregate_buckets": {
+    "NON_GITHUB_GO_MODULE": 17,
+    "GO_VANITY_RESOLVES_TO_GITHUB": 37,
+    "LIVE_GITHUB_REPO_UNINDEXED": 57,
+    "GITHUB_API_ERROR": 4,
+    "NO_GITHUB_VCS_IN_METADATA": 9,
+    "REDIRECTED_GITHUB_REPO": 4
+  },
+  "targets": [
+    {
+      "label": "Go (`ossf/scorecard`)",
+      "snapshot_utc": "2026-12-08T14:51:39Z",
+      "runtime_seconds": 31.9,
+      "summary": {
+        "direct": {
+          "component_count": 44,
+          "scored_count": 25,
+          "mean_scorecard": 5.95,
+          "min_scorecard": 2.3,
+          "total_osv_vulns": 0
+        },
+        "transitive": {
+          "component_count": 184,
+          "scored_count": 108,
+          "mean_scorecard": 4.94,
+          "min_scorecard": 1.8,
+          "total_osv_vulns": 1
+        },
+        "unreachable_count": 0,
+        "inherited_risk_gap_mean_to_min": 4.15,
+        "unscored_transitive_osv_vulns": 1,
+        "top_weak_transitive_checks": {
+          "CII-Best-Practices": 108,
+          "SAST": 85,
+          "Fuzzing": 80,
+          "Security-Policy": 67,
+          "Maintained": 66,
+          "Code-Review": 60
+        }
+      },
+      "unscored_transitive_count": 76,
+      "bucket_counts": {
+        "NON_GITHUB_GO_MODULE": 17,
+        "GO_VANITY_RESOLVES_TO_GITHUB": 37,
+        "LIVE_GITHUB_REPO_UNINDEXED": 21,
+        "GITHUB_API_ERROR": 1
+      },
+      "unscored_components": [
+        {
+          "name": "bitbucket.org/creachadair/stringset",
+          "version": "v0.0.14",
+          "purl": "pkg:golang/bitbucket.org/creachadair/stringset@v0.0.14",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (bitbucket.org/creachadair/stringset)"
+        },
+        {
+          "name": "cel.dev/expr",
+          "version": "v0.25.3",
+          "purl": "pkg:golang/cel.dev/expr@v0.25.3",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> cel-expr/cel-spec"
+        },
+        {
+          "name": "cloud.google.com/go/auth/oauth2adapt",
+          "version": "v0.3.0",
+          "purl": "pkg:golang/cloud.google.com/go/auth/oauth2adapt@v0.3.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "cloud.google.com/go/auth",
+          "version": "v0.24.1",
+          "purl": "pkg:golang/cloud.google.com/go/auth@v0.24.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "cloud.google.com/go/compute/metadata",
+          "version": "v0.10.0",
+          "purl": "pkg:golang/cloud.google.com/go/compute/metadata@v0.10.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "cloud.google.com/go/iam",
+          "version": "v1.13.0",
+          "purl": "pkg:golang/cloud.google.com/go/iam@v1.13.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "cloud.google.com/go/monitoring",
+          "version": "v1.30.0",
+          "purl": "pkg:golang/cloud.google.com/go/monitoring@v1.30.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "cloud.google.com/go",
+          "version": "v0.123.0",
+          "purl": "pkg:golang/cloud.google.com/go@v0.123.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-cloud-go"
+        },
+        {
+          "name": "dario.cat/mergo",
+          "version": "v1.0.2",
+          "purl": "pkg:golang/dario.cat/mergo@v1.0.2",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> imdario/mergo"
+        },
+        {
+          "name": "deps.dev/api/v3",
+          "version": "v3.0.0-20260811035547-133c155ce203",
+          "purl": "pkg:golang/deps.dev/api/v3@v3.0.0-20260811035547-133c155ce203",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "deps.dev/api/v3alpha",
+          "version": "v0.0.0-20260811035547-133c155ce203",
+          "purl": "pkg:golang/deps.dev/api/v3alpha@v0.0.0-20260811035547-133c155ce203",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "deps.dev/util/maven",
+          "version": "v0.0.0-20260928000106-0e158e8db197",
+          "purl": "pkg:golang/deps.dev/util/maven@v0.0.0-20260928000106-0e158e8db197",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "deps.dev/util/pypi",
+          "version": "v0.0.0-20260727054525-2946ae4a6141",
+          "purl": "pkg:golang/deps.dev/util/pypi@v0.0.0-20260727054525-2946ae4a6141",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "deps.dev/util/resolve",
+          "version": "v0.0.0-20260727054525-2946ae4a6141",
+          "purl": "pkg:golang/deps.dev/util/resolve@v0.0.0-20260727054525-2946ae4a6141",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "deps.dev/util/semver",
+          "version": "v0.0.0-20260727054525-2946ae4a6141",
+          "purl": "pkg:golang/deps.dev/util/semver@v0.0.0-20260727054525-2946ae4a6141",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/deps.dev"
+        },
+        {
+          "name": "github.com/anchore/go-lzo",
+          "version": "v0.1.0",
+          "purl": "pkg:golang/github.com/anchore/go-lzo@v0.1.0",
+          "github_repo": "anchore/go-lzo",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=3), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/ayoubfaouzi/pkcs7",
+          "version": "v0.2.3",
+          "purl": "pkg:golang/github.com/ayoubfaouzi/pkcs7@v0.2.3",
+          "github_repo": "ayoubfaouzi/pkcs7",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=0), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/canonical/chisel-manifest",
+          "version": "v1.2.0",
+          "purl": "pkg:golang/github.com/canonical/chisel-manifest@v1.2.0",
+          "github_repo": "canonical/chisel-manifest",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=0), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/CycloneDX/cyclonedx-go",
+          "version": "v0.12.0",
+          "purl": "pkg:golang/github.com/CycloneDX/cyclonedx-go@v0.12.0",
+          "github_repo": "CycloneDX/cyclonedx-go",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=123), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/deitch/magic",
+          "version": "v0.0.0-20240306090643-c67ab88f10cb",
+          "purl": "pkg:golang/github.com/deitch/magic@v0.0.0-20240306090643-c67ab88f10cb",
+          "github_repo": "deitch/magic",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/distribution/reference",
+          "version": "v0.6.0",
+          "purl": "pkg:golang/github.com/distribution/reference@v0.6.0",
+          "github_repo": "distribution/reference",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=58), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/dsoprea/go-exfat",
+          "version": "v0.0.0-20190906070738-5e932fbdb589",
+          "purl": "pkg:golang/github.com/dsoprea/go-exfat@v0.0.0-20190906070738-5e932fbdb589",
+          "github_repo": "dsoprea/go-exfat",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=19), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/elliotwutingfeng/asciiset",
+          "version": "v0.0.0-20260801111138-45c5fff54b41",
+          "purl": "pkg:golang/github.com/elliotwutingfeng/asciiset@v0.0.0-20260801111138-45c5fff54b41",
+          "github_repo": "elliotwutingfeng/asciiset",
+          "osv_vulns": 0,
+          "bucket": "GITHUB_API_ERROR",
+          "detail": "The read operation timed out"
+        },
+        {
+          "name": "github.com/envoyproxy/go-control-plane/envoy",
+          "version": "v1.39.1-0.20260819172001-e6e3fd93e4be",
+          "purl": "pkg:golang/github.com/envoyproxy/go-control-plane/envoy@v1.39.1-0.20260819172001-e6e3fd93e4be",
+          "github_repo": "envoyproxy/go-control-plane",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1747), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/erikvarga/go-rpmdb",
+          "version": "v0.0.0-20261001143808-1a11b79cbdd3",
+          "purl": "pkg:golang/github.com/erikvarga/go-rpmdb@v0.0.0-20261001143808-1a11b79cbdd3",
+          "github_repo": "erikvarga/go-rpmdb",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=0), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/micromdm/plist",
+          "version": "v0.2.2",
+          "purl": "pkg:golang/github.com/micromdm/plist@v0.2.2",
+          "github_repo": "micromdm/plist",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=63), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/olekukonko/errors",
+          "version": "v1.1.0",
+          "purl": "pkg:golang/github.com/olekukonko/errors@v1.1.0",
+          "github_repo": "olekukonko/errors",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=30), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/olekukonko/ll",
+          "version": "v0.0.9",
+          "purl": "pkg:golang/github.com/olekukonko/ll@v0.0.9",
+          "github_repo": "olekukonko/ll",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/package-url/packageurl-go",
+          "version": "v0.1.7",
+          "purl": "pkg:golang/github.com/package-url/packageurl-go@v0.1.7",
+          "github_repo": "package-url/packageurl-go",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=76), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/pkg/xattr",
+          "version": "v0.4.12",
+          "purl": "pkg:golang/github.com/pkg/xattr@v0.4.12",
+          "github_repo": "pkg/xattr",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=201), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/ProtonMail/go-crypto",
+          "version": "v1.4.1",
+          "purl": "pkg:golang/github.com/ProtonMail/go-crypto@v1.4.1",
+          "github_repo": "ProtonMail/go-crypto",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=428), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/rust-secure-code/go-rustaudit",
+          "version": "v0.0.0-20250226111315-e20ec32e963c",
+          "purl": "pkg:golang/github.com/rust-secure-code/go-rustaudit@v0.0.0-20250226111315-e20ec32e963c",
+          "github_repo": "rust-secure-code/go-rustaudit",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=26), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/tink-crypto/tink-go/v2",
+          "version": "v2.7.0",
+          "purl": "pkg:golang/github.com/tink-crypto/tink-go/v2@v2.7.0",
+          "github_repo": "tink-crypto/tink-go",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=296), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/tonistiigi/go-csvvalue",
+          "version": "v0.0.0-20240814133006-030d3b2625d0",
+          "purl": "pkg:golang/github.com/tonistiigi/go-csvvalue@v0.0.0-20240814133006-030d3b2625d0",
+          "github_repo": "tonistiigi/go-csvvalue",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=5), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/Velocidex/json",
+          "version": "v0.0.0-20220224052537-92f3c0326e5a",
+          "purl": "pkg:golang/github.com/Velocidex/json@v0.0.0-20220224052537-92f3c0326e5a",
+          "github_repo": "Velocidex/json",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/Velocidex/ordereddict",
+          "version": "v0.0.0-20250821063524-02dc06e46238",
+          "purl": "pkg:golang/github.com/Velocidex/ordereddict@v0.0.0-20250821063524-02dc06e46238",
+          "github_repo": "Velocidex/ordereddict",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=5), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "github.com/Velocidex/yaml/v2",
+          "version": "v2.2.8",
+          "purl": "pkg:golang/github.com/Velocidex/yaml/v2@v2.2.8",
+          "github_repo": "Velocidex/yaml",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "go.etcd.io/bbolt",
+          "version": "v1.5.0",
+          "purl": "pkg:golang/go.etcd.io/bbolt@v1.5.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> etcd-io/bbolt"
+        },
+        {
+          "name": "go.opentelemetry.io/auto/sdk",
+          "version": "v1.2.1",
+          "purl": "pkg:golang/go.opentelemetry.io/auto/sdk@v1.2.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go-instrumentation"
+        },
+        {
+          "name": "go.opentelemetry.io/contrib/detectors/gcp",
+          "version": "v1.46.0",
+          "purl": "pkg:golang/go.opentelemetry.io/contrib/detectors/gcp@v1.46.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go-contrib"
+        },
+        {
+          "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc",
+          "version": "v0.72.0",
+          "purl": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.72.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go-contrib"
+        },
+        {
+          "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp",
+          "version": "v0.72.0",
+          "purl": "pkg:golang/go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.72.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go-contrib"
+        },
+        {
+          "name": "go.opentelemetry.io/otel/log",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel/log@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.opentelemetry.io/otel/metric",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel/metric@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.opentelemetry.io/otel/sdk/metric",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel/sdk/metric@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.opentelemetry.io/otel/sdk",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel/sdk@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.opentelemetry.io/otel/trace",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel/trace@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.opentelemetry.io/otel",
+          "version": "v1.47.0",
+          "purl": "pkg:golang/go.opentelemetry.io/otel@v1.47.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> open-telemetry/opentelemetry-go"
+        },
+        {
+          "name": "go.uber.org/multierr",
+          "version": "v1.11.0",
+          "purl": "pkg:golang/go.uber.org/multierr@v1.11.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> uber-go/multierr"
+        },
+        {
+          "name": "go.uber.org/zap",
+          "version": "v1.28.0",
+          "purl": "pkg:golang/go.uber.org/zap@v1.28.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> uber-go/zap"
+        },
+        {
+          "name": "go.yaml.in/yaml/v4",
+          "version": "v4.0.0-rc.7",
+          "purl": "pkg:golang/go.yaml.in/yaml/v4@v4.0.0-rc.7",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> yaml/go-yaml"
+        },
+        {
+          "name": "golang.org/x/crypto",
+          "version": "v0.58.0",
+          "purl": "pkg:golang/golang.org/x/crypto@v0.58.0",
+          "github_repo": null,
+          "osv_vulns": 1,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/crypto)"
+        },
+        {
+          "name": "golang.org/x/mod",
+          "version": "v0.42.0",
+          "purl": "pkg:golang/golang.org/x/mod@v0.42.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/mod)"
+        },
+        {
+          "name": "golang.org/x/net",
+          "version": "v0.62.0",
+          "purl": "pkg:golang/golang.org/x/net@v0.62.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/net)"
+        },
+        {
+          "name": "golang.org/x/sys",
+          "version": "v0.50.0",
+          "purl": "pkg:golang/golang.org/x/sys@v0.50.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/sys)"
+        },
+        {
+          "name": "golang.org/x/telemetry",
+          "version": "v0.0.0-20261009151841-97e8ea77aa2a",
+          "purl": "pkg:golang/golang.org/x/telemetry@v0.0.0-20261009151841-97e8ea77aa2a",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/telemetry)"
+        },
+        {
+          "name": "golang.org/x/time",
+          "version": "v0.16.0",
+          "purl": "pkg:golang/golang.org/x/time@v0.16.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/time)"
+        },
+        {
+          "name": "golang.org/x/tools",
+          "version": "v0.52.0",
+          "purl": "pkg:golang/golang.org/x/tools@v0.52.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/tools)"
+        },
+        {
+          "name": "golang.org/x/vuln",
+          "version": "v1.6.0",
+          "purl": "pkg:golang/golang.org/x/vuln@v1.6.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/vuln)"
+        },
+        {
+          "name": "golang.org/x/xerrors",
+          "version": "v0.0.0-20240903120638-7835f813f4da",
+          "purl": "pkg:golang/golang.org/x/xerrors@v0.0.0-20240903120638-7835f813f4da",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (golang.org/x/xerrors)"
+        },
+        {
+          "name": "google.golang.org/api",
+          "version": "v0.307.0",
+          "purl": "pkg:golang/google.golang.org/api@v0.307.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/google-api-go-client"
+        },
+        {
+          "name": "google.golang.org/genproto/googleapis/api",
+          "version": "v0.0.0-20261012220534-4341edf3f941",
+          "purl": "pkg:golang/google.golang.org/genproto/googleapis/api@v0.0.0-20261012220534-4341edf3f941",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/go-genproto"
+        },
+        {
+          "name": "google.golang.org/genproto/googleapis/rpc",
+          "version": "v0.0.0-20261019180522-ce908d29299b",
+          "purl": "pkg:golang/google.golang.org/genproto/googleapis/rpc@v0.0.0-20261019180522-ce908d29299b",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/go-genproto"
+        },
+        {
+          "name": "google.golang.org/genproto",
+          "version": "v0.0.0-20260904194346-d0f1323225a4",
+          "purl": "pkg:golang/google.golang.org/genproto@v0.0.0-20260904194346-d0f1323225a4",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> googleapis/go-genproto"
+        },
+        {
+          "name": "google.golang.org/grpc",
+          "version": "v1.85.0",
+          "purl": "pkg:golang/google.golang.org/grpc@v1.85.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> grpc/grpc-go"
+        },
+        {
+          "name": "gopkg.in/ini.v1",
+          "version": "v1.67.3",
+          "purl": "pkg:golang/gopkg.in/ini.v1@v1.67.3",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (gopkg.in/ini.v1)"
+        },
+        {
+          "name": "gopkg.in/warnings.v0",
+          "version": "v0.1.2",
+          "purl": "pkg:golang/gopkg.in/warnings.v0@v0.1.2",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (gopkg.in/warnings.v0)"
+        },
+        {
+          "name": "gopkg.in/yaml.v3",
+          "version": "v3.0.1",
+          "purl": "pkg:golang/gopkg.in/yaml.v3@v3.0.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (gopkg.in/yaml.v3)"
+        },
+        {
+          "name": "modernc.org/libc",
+          "version": "v1.74.4",
+          "purl": "pkg:golang/modernc.org/libc@v1.74.4",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (modernc.org/libc)"
+        },
+        {
+          "name": "modernc.org/mathutil",
+          "version": "v1.7.1",
+          "purl": "pkg:golang/modernc.org/mathutil@v1.7.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (modernc.org/mathutil)"
+        },
+        {
+          "name": "modernc.org/memory",
+          "version": "v1.11.0",
+          "purl": "pkg:golang/modernc.org/memory@v1.11.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (modernc.org/memory)"
+        },
+        {
+          "name": "modernc.org/sqlite",
+          "version": "v1.56.0",
+          "purl": "pkg:golang/modernc.org/sqlite@v1.56.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (modernc.org/sqlite)"
+        },
+        {
+          "name": "osv.dev/bindings/go",
+          "version": "v0.0.0-20261007022941-648e046ef8ee",
+          "purl": "pkg:golang/osv.dev/bindings/go@v0.0.0-20261007022941-648e046ef8ee",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> google/osv.dev"
+        },
+        {
+          "name": "sigs.k8s.io/yaml",
+          "version": "v1.6.0",
+          "purl": "pkg:golang/sigs.k8s.io/yaml@v1.6.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> kubernetes-sigs/yaml"
+        },
+        {
+          "name": "www.velocidex.com/golang/go-ntfs",
+          "version": "v0.2.1",
+          "purl": "pkg:golang/www.velocidex.com/golang/go-ntfs@v0.2.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> Velocidex/go-ntfs"
+        },
+        {
+          "name": "www.velocidex.com/golang/regparser",
+          "version": "v0.0.0-20250203141505-31e704a67ef7",
+          "purl": "pkg:golang/www.velocidex.com/golang/regparser@v0.0.0-20250203141505-31e704a67ef7",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
+          "detail": "vanity ?go-get=1 -> Velocidex/regparser"
+        }
+      ]
+    },
+    {
+      "label": "PyPI (`darnitdevorg/darnit`)",
+      "snapshot_utc": "2026-12-08T14:51:39Z",
+      "runtime_seconds": 140.3,
+      "summary": {
+        "direct": {
+          "component_count": 9,
+          "scored_count": 2,
+          "mean_scorecard": 7.05,
+          "min_scorecard": 6.8,
+          "total_osv_vulns": 0
+        },
+        "transitive": {
+          "component_count": 115,
+          "scored_count": 71,
+          "mean_scorecard": 6.34,
+          "min_scorecard": 3.1,
+          "total_osv_vulns": 84
+        },
+        "unreachable_count": 0,
+        "inherited_risk_gap_mean_to_min": 3.95,
+        "unscored_transitive_osv_vulns": 0,
+        "top_weak_transitive_checks": {
+          "CII-Best-Practices": 70,
+          "SAST": 52,
+          "Pinned-Dependencies": 44,
+          "Code-Review": 38,
+          "Token-Permissions": 34,
+          "Fuzzing": 34
+        }
+      },
+      "unscored_transitive_count": 44,
+      "bucket_counts": {
+        "LIVE_GITHUB_REPO_UNINDEXED": 29,
+        "NO_GITHUB_VCS_IN_METADATA": 9,
+        "REDIRECTED_GITHUB_REPO": 3,
+        "GITHUB_API_ERROR": 3
+      },
+      "unscored_components": [
+        {
+          "name": "anthropic",
+          "version": "2.14.0",
+          "purl": "pkg:pypi/anthropic@2.14.0",
+          "github_repo": "anthropics/anthropic-sdk-python",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=4149), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "cel-python",
+          "version": "0.5.0",
+          "purl": "pkg:pypi/cel-python@0.5.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "purl": "pkg:pypi/certifi@2026.11.20",
+          "github_repo": "certifi/python-certifi",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1040), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "claude-agent-sdk",
+          "version": "0.2.134",
+          "purl": "pkg:pypi/claude-agent-sdk@0.2.134",
+          "github_repo": "anthropics/claude-agent-sdk-python",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=8748), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "click",
+          "version": "8.3.1",
+          "purl": "pkg:pypi/click@8.3.1",
+          "github_repo": "pallets/click",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=17872), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "coverage",
+          "version": "7.13.5",
+          "purl": "pkg:pypi/coverage@7.13.5",
+          "github_repo": "coveragepy/coveragepy",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=3439), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "darnit-amber",
+          "version": "0.1.1",
+          "purl": "pkg:pypi/darnit-amber@0.1.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "darnit-baseline",
+          "version": "0.1.1",
+          "purl": "pkg:pypi/darnit-baseline@0.1.1",
+          "github_repo": "kusari-oss/darnit",
+          "osv_vulns": 0,
+          "bucket": "REDIRECTED_GITHUB_REPO",
+          "detail": "redirected -> darnitdevorg/darnit"
+        },
+        {
+          "name": "darnit-core",
+          "version": "0.1.1",
+          "purl": "pkg:pypi/darnit-core@0.1.1",
+          "github_repo": "kusari-oss/darnit",
+          "osv_vulns": 0,
+          "bucket": "REDIRECTED_GITHUB_REPO",
+          "detail": "redirected -> darnitdevorg/darnit"
+        },
+        {
+          "name": "darnit-gittuf",
+          "version": "0.1.1",
+          "purl": "pkg:pypi/darnit-gittuf@0.1.1",
+          "github_repo": "kusari-oss/darnit",
+          "osv_vulns": 0,
+          "bucket": "GITHUB_API_ERROR",
+          "detail": "The read operation timed out"
+        },
+        {
+          "name": "darnit-reproducibility",
+          "version": "0.1.1",
+          "purl": "pkg:pypi/darnit-reproducibility@0.1.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "distlib",
+          "version": "0.4.0",
+          "purl": "pkg:pypi/distlib@0.4.0",
+          "github_repo": "pypa/distlib",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=68), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "genai-prices",
+          "version": "0.2.5",
+          "purl": "pkg:pypi/genai-prices@0.2.5",
+          "github_repo": "pydantic/genai-prices",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=432), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "griffelib",
+          "version": "2.1.0",
+          "purl": "pkg:pypi/griffelib@2.1.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "httpcore2",
+          "version": "2.16.2",
+          "purl": "pkg:pypi/httpcore2@2.16.2",
+          "github_repo": "pydantic/httpx2",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1712), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "httpx-sse",
+          "version": "0.4.3",
+          "purl": "pkg:pypi/httpx-sse@0.4.3",
+          "github_repo": "florimondmanca/httpx-sse",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=217), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "httpx2-jsfetch",
+          "version": "1.0",
+          "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "httpx2",
+          "version": "2.16.2",
+          "purl": "pkg:pypi/httpx2@2.16.2",
+          "github_repo": "pydantic/httpx2",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1712), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "in-toto-attestation",
+          "version": "0.9.3",
+          "purl": "pkg:pypi/in-toto-attestation@0.9.3",
+          "github_repo": "in-toto/attestation",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=406), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.0",
+          "purl": "pkg:pypi/iniconfig@2.3.0",
+          "github_repo": "pytest-dev/iniconfig",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=66), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "jinja2",
+          "version": "3.1.6",
+          "purl": "pkg:pypi/jinja2@3.1.6",
+          "github_repo": "pallets/jinja",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=11838), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "jiter",
+          "version": "0.16.0",
+          "purl": "pkg:pypi/jiter@0.16.0",
+          "github_repo": "pydantic/jiter",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=579), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "librt",
+          "version": "0.8.1",
+          "purl": "pkg:pypi/librt@0.8.1",
+          "github_repo": "mypyc/librt",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=14), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "logfire-api",
+          "version": "4.40.0",
+          "purl": "pkg:pypi/logfire-api@4.40.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "mcp",
+          "version": "1.30.0",
+          "purl": "pkg:pypi/mcp@1.30.0",
+          "github_repo": "modelcontextprotocol/python-sdk",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=25091), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "pathspec",
+          "version": "1.0.4",
+          "purl": "pkg:pypi/pathspec@1.0.4",
+          "github_repo": "cpburnz/python-pathspec",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=239), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "protobuf",
+          "version": "7.34.1",
+          "purl": "pkg:pypi/protobuf@7.34.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "pydantic-ai-slim",
+          "version": "2.75.0",
+          "purl": "pkg:pypi/pydantic-ai-slim@2.75.0",
+          "github_repo": "pydantic/pydantic-ai",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=21602), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "pydantic-graph",
+          "version": "2.75.0",
+          "purl": "pkg:pypi/pydantic-graph@2.75.0",
+          "github_repo": "pydantic/pydantic-ai",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=21602), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "pydantic-settings",
+          "version": "2.16.3",
+          "purl": "pkg:pypi/pydantic-settings@2.16.3",
+          "github_repo": "pydantic/pydantic-settings",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=1509), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "python-multipart",
+          "version": "0.0.34",
+          "purl": "pkg:pypi/python-multipart@0.0.34",
+          "github_repo": "Kludex/python-multipart",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=541), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "rfc3161-client",
+          "version": "1.0.9",
+          "purl": "pkg:pypi/rfc3161-client@1.0.9",
+          "github_repo": "trailofbits/rfc3161-client",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=8), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "rfc8785",
+          "version": "0.1.4",
+          "purl": "pkg:pypi/rfc8785@0.1.4",
+          "github_repo": "trailofbits/rfc8785.py",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=14), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "rpds-py",
+          "version": "0.30.0",
+          "purl": "pkg:pypi/rpds-py@0.30.0",
+          "github_repo": "crate-py/rpds",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=70), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "ruamel-yaml",
+          "version": "0.19.1",
+          "purl": "pkg:pypi/ruamel-yaml@0.19.1",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "ruff",
+          "version": "0.15.8",
+          "purl": "pkg:pypi/ruff@0.15.8",
+          "github_repo": "astral-sh/ruff",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=51963), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "sigstore-models",
+          "version": "0.0.6",
+          "purl": "pkg:pypi/sigstore-models@0.0.6",
+          "github_repo": "astral-sh/sigstore-models",
+          "osv_vulns": 0,
+          "bucket": "GITHUB_API_ERROR",
+          "detail": "The read operation timed out"
+        },
+        {
+          "name": "sigstore-rekor-types",
+          "version": "0.0.18",
+          "purl": "pkg:pypi/sigstore-rekor-types@0.0.18",
+          "github_repo": "trailofbits/sigstore-rekor-types",
+          "osv_vulns": 0,
+          "bucket": "REDIRECTED_GITHUB_REPO",
+          "detail": "redirected -> sigstore/sigstore-rekor-types"
+        },
+        {
+          "name": "starlette",
+          "version": "1.10.0",
+          "purl": "pkg:pypi/starlette@1.10.0",
+          "github_repo": "Kludex/starlette",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=12903), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "tiktoken",
+          "version": "0.14.0",
+          "purl": "pkg:pypi/tiktoken@0.14.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
+          "name": "tree-sitter-language-pack",
+          "version": "1.5.0",
+          "purl": "pkg:pypi/tree-sitter-language-pack@1.5.0",
+          "github_repo": "xberg-io/tree-sitter-language-pack",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=493), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.2",
+          "purl": "pkg:pypi/typing-inspection@0.4.2",
+          "github_repo": "pydantic/typing-inspection",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=77), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "purl": "pkg:pypi/typing-inspection@0.4.5",
+          "github_repo": "pydantic/typing-inspection",
+          "osv_vulns": 0,
+          "bucket": "GITHUB_API_ERROR",
+          "detail": "The read operation timed out"
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.42.0",
+          "purl": "pkg:pypi/uvicorn@0.42.0",
+          "github_repo": "Kludex/uvicorn",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=11283), HTTP 404 in Scorecard API"
+        }
+      ]
+    },
+    {
+      "label": "npm (`axios/axios`)",
+      "snapshot_utc": "2026-12-08T14:51:39Z",
+      "runtime_seconds": 16.5,
+      "summary": {
+        "direct": {
+          "component_count": 1,
+          "scored_count": 1,
+          "mean_scorecard": 7.4,
+          "min_scorecard": 7.4,
+          "total_osv_vulns": 0
+        },
+        "transitive": {
+          "component_count": 25,
+          "scored_count": 17,
+          "mean_scorecard": 4.01,
+          "min_scorecard": 2,
+          "total_osv_vulns": 0
+        },
+        "unreachable_count": 0,
+        "inherited_risk_gap_mean_to_min": 5.4,
+        "unscored_transitive_osv_vulns": 0,
+        "top_weak_transitive_checks": {
+          "CII-Best-Practices": 17,
+          "Fuzzing": 17,
+          "SAST": 15,
+          "Code-Review": 14,
+          "Maintained": 14,
+          "Pinned-Dependencies": 12
+        }
+      },
+      "unscored_transitive_count": 8,
+      "bucket_counts": {
+        "LIVE_GITHUB_REPO_UNINDEXED": 7,
+        "REDIRECTED_GITHUB_REPO": 1
+      },
+      "unscored_components": [
+        {
+          "name": "call-bind-apply-helpers",
+          "version": "1.0.2",
+          "purl": "pkg:npm/call-bind-apply-helpers@1.0.2",
+          "github_repo": "ljharb/call-bind-apply-helpers",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=9), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "dunder-proto",
+          "version": "1.0.1",
+          "purl": "pkg:npm/dunder-proto@1.0.1",
+          "github_repo": "es-shims/dunder-proto",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=4), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "es-define-property",
+          "version": "1.0.1",
+          "purl": "pkg:npm/es-define-property@1.0.1",
+          "github_repo": "ljharb/es-define-property",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=7), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "es-errors",
+          "version": "1.3.0",
+          "purl": "pkg:npm/es-errors@1.3.0",
+          "github_repo": "ljharb/es-errors",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=13), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "es-object-atoms",
+          "version": "1.1.2",
+          "purl": "pkg:npm/es-object-atoms@1.1.2",
+          "github_repo": "ljharb/es-object-atoms",
+          "osv_vulns": 0,
+          "bucket": "REDIRECTED_GITHUB_REPO",
+          "detail": "redirected -> es-shims/es-object-atoms"
+        },
+        {
+          "name": "get-proto",
+          "version": "1.0.1",
+          "purl": "pkg:npm/get-proto@1.0.1",
+          "github_repo": "ljharb/get-proto",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "hasown",
+          "version": "2.0.4",
+          "purl": "pkg:npm/hasown@2.0.4",
+          "github_repo": "inspect-js/hasOwn",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "math-intrinsics",
+          "version": "1.1.0",
+          "purl": "pkg:npm/math-intrinsics@1.1.0",
+          "github_repo": "es-shims/math-intrinsics",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
+        }
+      ]
+    }
+  ]
+}

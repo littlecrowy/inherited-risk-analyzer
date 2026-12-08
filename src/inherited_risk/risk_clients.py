@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import http.client
 import json
+import time
 from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -21,28 +23,43 @@ class ScorecardResult:
     error: str | None = None
 
 
-def fetch_scorecard(github_repo: str, timeout: float = 15.0) -> ScorecardResult:
-    """Query the public OpenSSF Scorecard REST API for a GitHub repository."""
+def fetch_scorecard(
+    github_repo: str, timeout: float = 15.0, retries: int = 2
+) -> ScorecardResult:
+    """Query the public OpenSSF Scorecard REST API for a GitHub repository with retries."""
     url = f"{SCORECARD_API_BASE}/{github_repo}"
-    req = Request(url, headers={"User-Agent": "inherited-risk-analyzer/0.1"})
-    try:
-        with urlopen(req, timeout=timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-    except HTTPError as exc:
+    req = Request(url, headers={"User-Agent": "inherited-risk-analyzer/0.3"})
+    last_err: str | None = None
+    payload: dict[str, Any] | None = None
+
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                last_err = None
+                break
+        except HTTPError as exc:
+            if exc.code == 404 or exc.code < 500:
+                return ScorecardResult(
+                    github_repo=github_repo,
+                    score=None,
+                    date=None,
+                    checks={},
+                    error=f"HTTP {exc.code}",
+                )
+            last_err = f"HTTP {exc.code}"
+        except (URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            last_err = str(exc)
+        if attempt < retries:
+            time.sleep(0.6 * (attempt + 1))
+
+    if payload is None:
         return ScorecardResult(
             github_repo=github_repo,
             score=None,
             date=None,
             checks={},
-            error=f"HTTP {exc.code}",
-        )
-    except (URLError, TimeoutError, json.JSONDecodeError) as exc:
-        return ScorecardResult(
-            github_repo=github_repo,
-            score=None,
-            date=None,
-            checks={},
-            error=str(exc),
+            error=last_err or "unknown error",
         )
 
     checks: dict[str, int] = {}
@@ -60,8 +77,10 @@ def fetch_scorecard(github_repo: str, timeout: float = 15.0) -> ScorecardResult:
     )
 
 
-def fetch_osv_batch(purls: list[str], timeout: float = 20.0) -> dict[str, list[str]]:
-    """Query OSV.dev batch API for known vulnerability IDs per PURL."""
+def fetch_osv_batch(
+    purls: list[str], timeout: float = 20.0, retries: int = 2
+) -> dict[str, list[str]]:
+    """Query OSV.dev batch API for known vulnerability IDs per PURL with retries."""
     if not purls:
         return {}
 
@@ -73,14 +92,28 @@ def fetch_osv_batch(purls: list[str], timeout: float = 20.0) -> dict[str, list[s
         data=body,
         headers={
             "Content-Type": "application/json",
-            "User-Agent": "inherited-risk-analyzer/0.1",
+            "User-Agent": "inherited-risk-analyzer/0.3",
         },
         method="POST",
     )
-    try:
-        with urlopen(req, timeout=timeout) as resp:
-            payload: dict[str, Any] = json.loads(resp.read().decode("utf-8"))
-    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError):
+    payload: dict[str, Any] | None = None
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+                break
+        except (
+            HTTPError,
+            URLError,
+            TimeoutError,
+            json.JSONDecodeError,
+            OSError,
+            http.client.HTTPException,
+        ):
+            if attempt < retries:
+                time.sleep(0.8 * (attempt + 1))
+
+    if payload is None:
         return {p: [] for p in purls}
 
     results = payload.get("results", []) or []

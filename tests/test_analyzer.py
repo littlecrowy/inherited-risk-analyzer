@@ -197,3 +197,12 @@ def test_parse_gomod_direct_modules() -> None:
     """
     direct = parse_gomod_direct_modules(sample)
     assert direct == {"github.com/google/go-github/v53", "github.com/spf13/cobra"}
+
+
+def test_parse_go_import_meta_handles_both_attribute_orders() -> None:
+    from inherited_risk.registry_resolver import parse_go_import_meta
+
+    html_name_first = '<meta name="go-import" content="cloud.google.com/go git https://github.com/googleapis/google-cloud-go">'
+    html_content_first = '<meta content="cel.dev/expr git https://github.com/google/cel-spec" name="go-import">'
+    assert parse_go_import_meta(html_name_first) == "googleapis/google-cloud-go"
+    assert parse_go_import_meta(html_content_first) == "google/cel-spec"

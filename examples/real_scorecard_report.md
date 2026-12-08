@@ -4,10 +4,10 @@
 
 | Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Direct (depth = 1) | 44 | 24 | 5.82 | 2.3 | 0 |
+| Direct (depth = 1) | 44 | 25 | 5.95 | 2.3 | 0 |
 | Transitive (depth >= 2) | 184 | 108 | 4.94 | 1.8 | 1 |
 
-- **Inherited Risk Gap (Direct Mean - Transitive Min):** `4.02`
+- **Inherited Risk Gap (Direct Mean - Transitive Min):** `4.15`
 
 ## Component Breakdown
 
@@ -76,7 +76,7 @@
 | `github.com/GehirnInc/crypt` | `v0.0.0-20230320061759-8cc1b52080c5` | TRANSITIVE | 2 | `GehirnInc/crypt` | 3.3 | 0 |
 | `github.com/go-errors/errors` | `v1.5.1` | TRANSITIVE | 2 | `go-errors/errors` | 2.6 | 0 |
 | `github.com/go-git/gcfg` | `v1.5.1-0.20230307220236-3a3c6141e376` | TRANSITIVE | 2 | `go-git/gcfg` | 8.3 | 0 |
-| `github.com/go-git/go-billy/v5` | `v5.9.2` | DIRECT | 1 | `go-git/go-billy` | N/A (The read operation timed out) | 0 |
+| `github.com/go-git/go-billy/v5` | `v5.9.2` | DIRECT | 1 | `go-git/go-billy` | 9.0 | 0 |
 | `github.com/go-git/go-git/v5` | `v5.19.3` | DIRECT | 1 | `go-git/go-git` | 9.3 | 0 |
 | `github.com/go-jose/go-jose/v4` | `v4.1.6` | TRANSITIVE | 2 | `go-jose/go-jose` | 6.6 | 0 |
 | `github.com/go-logr/logr` | `v1.4.4` | DIRECT | 1 | `go-logr/logr` | N/A (HTTP 404) | 0 |

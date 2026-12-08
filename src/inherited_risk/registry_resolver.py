@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse
@@ -68,6 +69,49 @@ def resolve_github_from_purl(purl: str, timeout: float = 10.0) -> str | None:
         return _resolve_npm_github(name, timeout=timeout)
 
     return None
+
+
+_GO_IMPORT_META_RE = re.compile(r'<meta\s+[^>]*name=["\']go-import["\'][^>]*>', re.IGNORECASE)
+_CONTENT_ATTR_RE = re.compile(r'content=["\']([^"\']+)["\']', re.IGNORECASE)
+
+
+def parse_go_import_meta(html: str) -> str | None:
+    """Extract normalized GitHub 'owner/repo' from <meta name='go-import'> tags."""
+    for meta_tag in _GO_IMPORT_META_RE.findall(html):
+        content_match = _CONTENT_ATTR_RE.search(meta_tag)
+        if not content_match:
+            continue
+        parts = content_match.group(1).strip().split()
+        if len(parts) >= 3:
+            repo = normalize_github_url(parts[2])
+            if repo:
+                return repo
+    # Also handle meta tags where content appears before name.
+    for match in re.finditer(
+        r'<meta\s+[^>]*content=["\']([^"\']+)["\'][^>]*name=["\']go-import["\'][^>]*>',
+        html,
+        flags=re.IGNORECASE,
+    ):
+        parts = match.group(1).strip().split()
+        if len(parts) >= 3:
+            repo = normalize_github_url(parts[2])
+            if repo:
+                return repo
+    return None
+
+
+def resolve_go_vanity_github(module_path: str, timeout: float = 8.0) -> str | None:
+    """Probe a Go vanity import path via ?go-get=1 for a backing GitHub repo."""
+    if not module_path or "/" not in module_path:
+        return None
+    url = f"https://{module_path}?go-get=1"
+    req = Request(url, headers={"User-Agent": "inherited-risk-analyzer/0.3"})
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            html = resp.read(65536).decode("utf-8", errors="ignore")
+    except (HTTPError, URLError, TimeoutError, OSError):
+        return None
+    return parse_go_import_meta(html)
 
 
 def _http_get_json(url: str, timeout: float) -> dict[str, Any] | None:
