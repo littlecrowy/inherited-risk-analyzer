@@ -181,11 +181,19 @@ def main() -> None:
         assert unscored_count == len(unscored) == sum(counts.values()), (
             f"Count mismatch for {label}: {unscored_count} vs {len(unscored)} vs {sum(counts.values())}"
         )
+        assert t["osv_checked_count"] + t["osv_error_count"] <= t["component_count"]
+
+        osv_cov_pct = (
+            round(100 * t["osv_checked_count"] / t["component_count"])
+            if t["component_count"]
+            else 0
+        )
 
         bench_rows.append(
             f"| {label} | {d['component_count']} / {t['component_count']} | "
             f"{d['mean_scorecard']} / {t['mean_scorecard']} (min {t['min_scorecard']}) | "
             f"{t['scored_count']}/{t['component_count']} ({cov_pct}%) | {unscored_count} | "
+            f"{t['osv_checked_count']}/{t['component_count']} ({osv_cov_pct}%) | "
             f"{d['total_osv_vulns']} / {t['total_osv_vulns']} | "
             f"{s['unscored_transitive_osv_vulns']} | {elapsed}s |"
         )
@@ -264,8 +272,8 @@ def main() -> None:
         "",
         f"Scanned **{total_pkgs} real open-source dependencies** using **Anchore Syft v1.57.2** (`syft scan -o cyclonedx-json`) across three repositories (`ossf/scorecard`, `darnitdevorg/darnit`, and `axios/axios`), resolving GitHub coordinates dynamically from PURLs/registries and querying live OpenSSF Scorecard and OSV.dev APIs.",
         "",
-        "| Target Project (Ecosystem) | Direct / Transitive | Direct / Transitive Mean (Min) Scorecard | Transitive Scorecard Coverage | Unscored Transitive | Direct / Transitive OSV Vulns | Unscored Transitive OSV Vulns | Runtime |",
-        "| --- | --- | --- | --- | ---: | --- | ---: | ---: |",
+        "| Target Project (Ecosystem) | Direct / Transitive | Direct / Transitive Mean (Min) Scorecard | Transitive Scorecard Coverage | Unscored Transitive | Transitive OSV Coverage | Direct / Transitive OSV Vulns | Unscored Transitive OSV Vulns | Runtime |",
+        "| --- | --- | --- | --- | ---: | --- | --- | ---: | ---: |",
         *bench_rows,
         "",
         "## Most Frequent Weak Transitive Checks (`<= 5`)",

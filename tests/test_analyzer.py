@@ -206,3 +206,45 @@ def test_parse_go_import_meta_handles_both_attribute_orders() -> None:
     html_content_first = '<meta content="cel.dev/expr git https://github.com/google/cel-spec" name="go-import">'
     assert parse_go_import_meta(html_name_first) == "googleapis/google-cloud-go"
     assert parse_go_import_meta(html_content_first) == "google/cel-spec"
+
+
+def test_fetch_osv_batch_marks_error_on_timeout(monkeypatch) -> None:
+    import inherited_risk.risk_clients as rc
+
+    def _fail_urlopen(*args, **kwargs):
+        raise TimeoutError("simulated timeout")
+
+    monkeypatch.setattr(rc, "urlopen", _fail_urlopen)
+    res = rc.fetch_osv_batch(["pkg:pypi/flask@3.0.3"], retries=0)
+    assert res["pkg:pypi/flask@3.0.3"].status == "ERROR"
+    assert res["pkg:pypi/flask@3.0.3"].vuln_ids == []
+    assert "simulated timeout" in (res["pkg:pypi/flask@3.0.3"].error or "")
+
+
+def test_analyze_sbom_separates_osv_errors_from_zero_vulns() -> None:
+    from inherited_risk.risk_clients import OsvQueryResult
+
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {"component": {"bom-ref": "app", "name": "app"}},
+        "components": [
+            {"bom-ref": "x", "name": "flask", "version": "3.0.3", "purl": "pkg:pypi/flask@3.0.3"}
+        ],
+        "dependencies": [{"ref": "app", "dependsOn": ["x"]}],
+    }
+
+    report = analyze_sbom(
+        sbom,
+        scorecard_fetcher=lambda repo: ScorecardResult(repo, 7.1, "2026-12-01", {}),
+        osv_fetcher=lambda purls: {
+            p: OsvQueryResult(purl=p, status="ERROR", vuln_ids=[], error="timeout")
+            for p in purls
+        },
+        repo_resolver=lambda purl: "pallets/flask",
+    )
+    assert report["summary"]["direct"]["osv_checked_count"] == 0
+    assert report["summary"]["direct"]["osv_error_count"] == 1
+    assert report["components"][0]["osv_status"] == "ERROR"
+    md = render_markdown_report(report)
+    assert "ERROR (timeout)" in md

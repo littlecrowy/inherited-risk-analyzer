@@ -2,10 +2,10 @@
 
 ## Direct vs. Transitive (Inherited) Summary
 
-| Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Direct (depth = 1) | 1 | 1 | 7.4 | 7.4 | 0 |
-| Transitive (depth >= 2) | 25 | 17 | 4.01 | 2 | 0 |
+| Tier | Components | Scorecard Coverage | Mean Scorecard | Min Scorecard | OSV Coverage | Known OSV Vulns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct (depth = 1) | 1 | 1/1 | 7.4 | 7.4 | 1/1 | 0 |
+| Transitive (depth >= 2) | 25 | 16/25 | 4.03 | 2 | 25/25 | 0 |
 
 - **Inherited Risk Gap (Direct Mean - Transitive Min):** `5.4`
 
@@ -32,7 +32,7 @@
 | `get-proto` | `1.0.1` | TRANSITIVE | 5 | `ljharb/get-proto` | N/A (HTTP 404) | 0 |
 | `gopd` | `1.2.0` | TRANSITIVE | 5 | `ljharb/gopd` | 3.8 | 0 |
 | `has-symbols` | `1.1.0` | TRANSITIVE | 5 | `inspect-js/has-symbols` | 3.8 | 0 |
-| `has-tostringtag` | `1.0.2` | TRANSITIVE | 4 | `inspect-js/has-tostringtag` | 3.8 | 0 |
+| `has-tostringtag` | `1.0.2` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
 | `hasown` | `2.0.4` | TRANSITIVE | 3 | `inspect-js/hasOwn` | N/A (HTTP 404) | 0 |
 | `https-proxy-agent` | `5.0.1` | TRANSITIVE | 2 | `TooTallNate/proxy-agents` | 3.9 | 0 |
 | `math-intrinsics` | `1.1.0` | TRANSITIVE | 5 | `es-shims/math-intrinsics` | N/A (HTTP 404) | 0 |

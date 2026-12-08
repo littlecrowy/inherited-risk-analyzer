@@ -2,10 +2,10 @@
 
 ## Direct vs. Transitive (Inherited) Summary
 
-| Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Direct (depth = 1) | 9 | 2 | 7.05 | 6.8 | 0 |
-| Transitive (depth >= 2) | 115 | 71 | 6.34 | 3.1 | 84 |
+| Tier | Components | Scorecard Coverage | Mean Scorecard | Min Scorecard | OSV Coverage | Known OSV Vulns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct (depth = 1) | 9 | 2/9 | 7.05 | 6.8 | 9/9 | 0 |
+| Transitive (depth >= 2) | 115 | 69/115 | 6.4 | 3.1 | 115/115 | 84 |
 
 - **Inherited Risk Gap (Direct Mean - Transitive Min):** `3.95`
 
@@ -39,12 +39,12 @@
 | `distlib` | `0.4.0` | TRANSITIVE | 4 | `pypa/distlib` | N/A (HTTP 404) | 0 |
 | `dnspython` | `2.9.2` | TRANSITIVE | 5 | `rthalley/dnspython` | 6.0 | 0 |
 | `docstring-parser` | `0.18.0` | TRANSITIVE | 5 | `rr-/docstring_parser` | 4.6 | 0 |
-| `email-validator` | `2.3.0` | TRANSITIVE | 4 | `JoshData/python-email-validator` | 4.8 | 0 |
-| `filelock` | `3.25.2` | TRANSITIVE | 4 | `tox-dev/filelock` | 7.8 | 36 |
+| `email-validator` | `2.3.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
+| `filelock` | `3.25.2` | TRANSITIVE | 4 | `tox-dev/filelock` | 8.6 | 36 |
 | `genai-prices` | `0.2.5` | TRANSITIVE | 4 | `pydantic/genai-prices` | N/A (HTTP 404) | 0 |
 | `google-re2` | `1.1.20251105` | TRANSITIVE | 4 | `google/re2` | 6.2 | 0 |
-| `griffelib` | `2.1.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
-| `h11` | `0.16.0` | TRANSITIVE | 5 | `python-hyper/h11` | 4.4 | 0 |
+| `griffelib` | `2.1.0` | TRANSITIVE | 4 | `mkdocstrings/griffe` | N/A (HTTP 404) | 0 |
+| `h11` | `0.16.0` | TRANSITIVE | 5 | `-` | N/A (no repo) | 0 |
 | `httpcore2` | `2.16.2` | TRANSITIVE | 4 | `pydantic/httpx2` | N/A (HTTP 404) | 0 |
 | `httpcore` | `1.0.9` | TRANSITIVE | 5 | `encode/httpcore` | 4.7 | 0 |
 | `httpx-sse` | `0.4.3` | TRANSITIVE | 4 | `florimondmanca/httpx-sse` | N/A (HTTP 404) | 0 |
@@ -70,7 +70,7 @@
 | `mdurl` | `0.1.2` | TRANSITIVE | 6 | `executablebooks/mdurl` | 3.4 | 0 |
 | `mypy-extensions` | `1.1.0` | TRANSITIVE | 2 | `python/mypy_extensions` | 6.2 | 0 |
 | `mypy` | `1.20.0` | DIRECT | 1 | `python/mypy` | 6.8 | 0 |
-| `nodeenv` | `1.10.0` | TRANSITIVE | 3 | `ekalinin/nodeenv` | 4.5 | 0 |
+| `nodeenv` | `1.10.0` | TRANSITIVE | 3 | `-` | N/A (no repo) | 0 |
 | `openai` | `3.60.0` | TRANSITIVE | 2 | `openai/openai-python` | 7.9 | 0 |
 | `opentelemetry-api` | `1.45.2` | TRANSITIVE | 4 | `open-telemetry/opentelemetry-python` | 8.0 | 0 |
 | `packaging` | `26.0` | TRANSITIVE | 3 | `pypa/packaging` | 8.8 | 0 |
@@ -121,7 +121,7 @@
 | `starlette` | `1.10.0` | TRANSITIVE | 4 | `Kludex/starlette` | N/A (HTTP 404) | 0 |
 | `strictyaml` | `1.7.3` | TRANSITIVE | 2 | `crdoconnor/strictyaml` | 3.1 | 0 |
 | `syrupy` | `5.2.0` | DIRECT | 1 | `syrupy-project/syrupy` | N/A (HTTP 404) | 0 |
-| `tiktoken` | `0.14.0` | TRANSITIVE | 4 | `-` | N/A (no repo) | 0 |
+| `tiktoken` | `0.14.0` | TRANSITIVE | 4 | `openai/tiktoken` | 4.1 | 0 |
 | `tomli` | `2.4.1` | TRANSITIVE | 4 | `hukkin/tomli` | 7.0 | 0 |
 | `tree-sitter-language-pack` | `1.5.0` | TRANSITIVE | 3 | `xberg-io/tree-sitter-language-pack` | N/A (HTTP 404) | 0 |
 | `tree-sitter` | `0.25.2` | TRANSITIVE | 3 | `tree-sitter/py-tree-sitter` | 4.6 | 0 |

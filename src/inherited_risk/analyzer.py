@@ -9,7 +9,12 @@ from statistics import mean
 from typing import Any, Callable
 
 from .registry_resolver import resolve_github_from_purl
-from .risk_clients import ScorecardResult, fetch_osv_batch, fetch_scorecard
+from .risk_clients import (
+    OsvQueryResult,
+    ScorecardResult,
+    fetch_osv_batch,
+    fetch_scorecard,
+)
 from .sbom_parser import ComponentNode, parse_cyclonedx_sbom
 
 
@@ -25,25 +30,45 @@ class EvaluatedComponent:
     scorecard_date: str | None
     weakest_checks: dict[str, int]
     osv_vuln_ids: list[str]
+    osv_status: str = "OK"  # "OK", "ERROR", or "SKIPPED"
+    osv_error: str | None = None
     scorecard_error: str | None = None
 
 
 def _summarize_tier(items: list[EvaluatedComponent]) -> dict[str, Any]:
     scores = [c.scorecard_score for c in items if c.scorecard_score is not None]
-    vuln_total = sum(len(c.osv_vuln_ids) for c in items)
+    osv_checked = [c for c in items if c.osv_status == "OK"]
+    osv_errors = [c for c in items if c.osv_status == "ERROR"]
+    vuln_total = sum(len(c.osv_vuln_ids) for c in osv_checked)
     return {
         "component_count": len(items),
         "scored_count": len(scores),
         "mean_scorecard": round(mean(scores), 2) if scores else None,
         "min_scorecard": round(min(scores), 2) if scores else None,
+        "osv_checked_count": len(osv_checked),
+        "osv_error_count": len(osv_errors),
         "total_osv_vulns": vuln_total,
     }
+
+
+def _normalize_osv_entry(
+    purl: str | None, raw_entry: OsvQueryResult | list[str] | None
+) -> tuple[str, list[str], str | None]:
+    if not purl:
+        return ("SKIPPED", [], None)
+    if isinstance(raw_entry, OsvQueryResult):
+        return (raw_entry.status, list(raw_entry.vuln_ids), raw_entry.error)
+    if isinstance(raw_entry, list):
+        return ("OK", list(raw_entry), None)
+    return ("ERROR", [], "missing OSV result")
 
 
 def analyze_sbom(
     sbom: dict[str, Any],
     scorecard_fetcher: Callable[[str], ScorecardResult] = fetch_scorecard,
-    osv_fetcher: Callable[[list[str]], dict[str, list[str]]] = fetch_osv_batch,
+    osv_fetcher: Callable[
+        [list[str]], dict[str, OsvQueryResult] | dict[str, list[str]]
+    ] = fetch_osv_batch,
     repo_resolver: Callable[[str], str | None] | None = resolve_github_from_purl,
     max_workers: int = 12,
     direct_names: set[str] | None = None,
@@ -96,6 +121,10 @@ def analyze_sbom(
                 for check_name in weakest:
                     low_check_counter[check_name] += 1
 
+        osv_status, osv_vulns, osv_error = _normalize_osv_entry(
+            node.purl, osv_map.get(node.purl) if node.purl else None
+        )
+
         evaluated.append(
             EvaluatedComponent(
                 name=node.name,
@@ -107,7 +136,9 @@ def analyze_sbom(
                 scorecard_score=sc.score if sc else None,
                 scorecard_date=sc.date if sc else None,
                 weakest_checks=weakest,
-                osv_vuln_ids=osv_map.get(node.purl, []) if node.purl else [],
+                osv_vuln_ids=osv_vulns,
+                osv_status=osv_status,
+                osv_error=osv_error,
                 scorecard_error=sc.error if sc else None,
             )
         )
@@ -128,7 +159,9 @@ def analyze_sbom(
         )
 
     unscored_transitive_vulns = sum(
-        len(c.osv_vuln_ids) for c in transitive_items if c.scorecard_score is None
+        len(c.osv_vuln_ids)
+        for c in transitive_items
+        if c.scorecard_score is None and c.osv_status == "OK"
     )
 
     root_name = ((sbom.get("metadata") or {}).get("component") or {}).get(
@@ -161,10 +194,10 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "",
         "## Direct vs. Transitive (Inherited) Summary",
         "",
-        "| Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |",
-        "| --- | ---: | ---: | ---: | ---: | ---: |",
-        f"| Direct (depth = 1) | {d['component_count']} | {d['scored_count']} | {d['mean_scorecard'] if d['mean_scorecard'] is not None else 'N/A'} | {d['min_scorecard'] if d['min_scorecard'] is not None else 'N/A'} | {d['total_osv_vulns']} |",
-        f"| Transitive (depth >= 2) | {t['component_count']} | {t['scored_count']} | {t['mean_scorecard'] if t['mean_scorecard'] is not None else 'N/A'} | {t['min_scorecard'] if t['min_scorecard'] is not None else 'N/A'} | {t['total_osv_vulns']} |",
+        "| Tier | Components | Scorecard Coverage | Mean Scorecard | Min Scorecard | OSV Coverage | Known OSV Vulns |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        f"| Direct (depth = 1) | {d['component_count']} | {d['scored_count']}/{d['component_count']} | {d['mean_scorecard'] if d['mean_scorecard'] is not None else 'N/A'} | {d['min_scorecard'] if d['min_scorecard'] is not None else 'N/A'} | {d['osv_checked_count']}/{d['component_count']} | {d['total_osv_vulns']} |",
+        f"| Transitive (depth >= 2) | {t['component_count']} | {t['scored_count']}/{t['component_count']} | {t['mean_scorecard'] if t['mean_scorecard'] is not None else 'N/A'} | {t['min_scorecard'] if t['min_scorecard'] is not None else 'N/A'} | {t['osv_checked_count']}/{t['component_count']} | {t['total_osv_vulns']} |",
         "",
         f"- **Inherited Risk Gap (Direct Mean - Transitive Min):** `{gap if gap is not None else 'N/A'}`",
         "",
@@ -180,10 +213,17 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             if isinstance(comp["scorecard_score"], (int, float))
             else f"N/A ({comp['scorecard_error'] or 'no repo'})"
         )
+        osv_status = comp.get("osv_status", "OK")
+        if osv_status == "ERROR":
+            osv_str = f"ERROR ({comp.get('osv_error') or 'query failed'})"
+        elif osv_status == "SKIPPED":
+            osv_str = "SKIPPED (no purl)"
+        else:
+            osv_str = str(len(comp["osv_vuln_ids"]))
         lines.append(
             f"| `{comp['name']}` | `{comp['version'] or '-'}` | {comp['relationship']} | "
             f"{comp['min_depth'] if comp['min_depth'] is not None else '-'} | "
-            f"`{comp['github_repo'] or '-'}` | {sc_str} | {len(comp['osv_vuln_ids'])} |"
+            f"`{comp['github_repo'] or '-'}` | {sc_str} | {osv_str} |"
         )
 
     lines.append("")

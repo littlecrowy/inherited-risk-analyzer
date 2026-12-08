@@ -1,26 +1,28 @@
 {
-  "snapshot_utc": "2026-12-08T14:51:39Z",
+  "snapshot_utc": "2026-12-08T15:21:18Z",
   "total_dependencies": 378,
-  "total_unscored_transitive": 128,
+  "total_unscored_transitive": 131,
   "aggregate_buckets": {
-    "NON_GITHUB_GO_MODULE": 17,
-    "GO_VANITY_RESOLVES_TO_GITHUB": 37,
-    "LIVE_GITHUB_REPO_UNINDEXED": 57,
-    "GITHUB_API_ERROR": 4,
-    "NO_GITHUB_VCS_IN_METADATA": 9,
-    "REDIRECTED_GITHUB_REPO": 4
+    "NON_GITHUB_GO_MODULE": 18,
+    "GO_VANITY_RESOLVES_TO_GITHUB": 36,
+    "LIVE_GITHUB_REPO_UNINDEXED": 60,
+    "GITHUB_API_ERROR": 1,
+    "NO_GITHUB_VCS_IN_METADATA": 11,
+    "REDIRECTED_GITHUB_REPO": 5
   },
   "targets": [
     {
       "label": "Go (`ossf/scorecard`)",
-      "snapshot_utc": "2026-12-08T14:51:39Z",
-      "runtime_seconds": 31.9,
+      "snapshot_utc": "2026-12-08T15:21:18Z",
+      "runtime_seconds": 29.1,
       "summary": {
         "direct": {
           "component_count": 44,
           "scored_count": 25,
           "mean_scorecard": 5.95,
           "min_scorecard": 2.3,
+          "osv_checked_count": 44,
+          "osv_error_count": 0,
           "total_osv_vulns": 0
         },
         "transitive": {
@@ -28,6 +30,8 @@
           "scored_count": 108,
           "mean_scorecard": 4.94,
           "min_scorecard": 1.8,
+          "osv_checked_count": 184,
+          "osv_error_count": 0,
           "total_osv_vulns": 1
         },
         "unreachable_count": 0,
@@ -44,8 +48,8 @@
       },
       "unscored_transitive_count": 76,
       "bucket_counts": {
-        "NON_GITHUB_GO_MODULE": 17,
-        "GO_VANITY_RESOLVES_TO_GITHUB": 37,
+        "NON_GITHUB_GO_MODULE": 18,
+        "GO_VANITY_RESOLVES_TO_GITHUB": 36,
         "LIVE_GITHUB_REPO_UNINDEXED": 21,
         "GITHUB_API_ERROR": 1
       },
@@ -128,8 +132,8 @@
           "purl": "pkg:golang/dario.cat/mergo@v1.0.2",
           "github_repo": null,
           "osv_vulns": 0,
-          "bucket": "GO_VANITY_RESOLVES_TO_GITHUB",
-          "detail": "vanity ?go-get=1 -> imdario/mergo"
+          "bucket": "NON_GITHUB_GO_MODULE",
+          "detail": "non-GitHub Go host (dario.cat/mergo)"
         },
         {
           "name": "deps.dev/api/v3",
@@ -200,8 +204,8 @@
           "purl": "pkg:golang/github.com/ayoubfaouzi/pkcs7@v0.2.3",
           "github_repo": "ayoubfaouzi/pkcs7",
           "osv_vulns": 0,
-          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
-          "detail": "public live repo (stars=0), HTTP 404 in Scorecard API"
+          "bucket": "GITHUB_API_ERROR",
+          "detail": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
         },
         {
           "name": "github.com/canonical/chisel-manifest",
@@ -254,8 +258,8 @@
           "purl": "pkg:golang/github.com/elliotwutingfeng/asciiset@v0.0.0-20260801111138-45c5fff54b41",
           "github_repo": "elliotwutingfeng/asciiset",
           "osv_vulns": 0,
-          "bucket": "GITHUB_API_ERROR",
-          "detail": "The read operation timed out"
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
         },
         {
           "name": "github.com/envoyproxy/go-control-plane/envoy",
@@ -738,41 +742,44 @@
     },
     {
       "label": "PyPI (`darnitdevorg/darnit`)",
-      "snapshot_utc": "2026-12-08T14:51:39Z",
-      "runtime_seconds": 140.3,
+      "snapshot_utc": "2026-12-08T15:21:18Z",
+      "runtime_seconds": 77.3,
       "summary": {
         "direct": {
           "component_count": 9,
           "scored_count": 2,
           "mean_scorecard": 7.05,
           "min_scorecard": 6.8,
+          "osv_checked_count": 9,
+          "osv_error_count": 0,
           "total_osv_vulns": 0
         },
         "transitive": {
           "component_count": 115,
-          "scored_count": 71,
-          "mean_scorecard": 6.34,
+          "scored_count": 69,
+          "mean_scorecard": 6.4,
           "min_scorecard": 3.1,
+          "osv_checked_count": 115,
+          "osv_error_count": 0,
           "total_osv_vulns": 84
         },
         "unreachable_count": 0,
         "inherited_risk_gap_mean_to_min": 3.95,
         "unscored_transitive_osv_vulns": 0,
         "top_weak_transitive_checks": {
-          "CII-Best-Practices": 70,
-          "SAST": 52,
-          "Pinned-Dependencies": 44,
-          "Code-Review": 38,
-          "Token-Permissions": 34,
-          "Fuzzing": 34
+          "CII-Best-Practices": 68,
+          "SAST": 51,
+          "Pinned-Dependencies": 41,
+          "Code-Review": 36,
+          "Fuzzing": 34,
+          "Token-Permissions": 32
         }
       },
-      "unscored_transitive_count": 44,
+      "unscored_transitive_count": 46,
       "bucket_counts": {
-        "LIVE_GITHUB_REPO_UNINDEXED": 29,
-        "NO_GITHUB_VCS_IN_METADATA": 9,
-        "REDIRECTED_GITHUB_REPO": 3,
-        "GITHUB_API_ERROR": 3
+        "LIVE_GITHUB_REPO_UNINDEXED": 32,
+        "NO_GITHUB_VCS_IN_METADATA": 10,
+        "REDIRECTED_GITHUB_REPO": 4
       },
       "unscored_components": [
         {
@@ -862,8 +869,8 @@
           "purl": "pkg:pypi/darnit-gittuf@0.1.1",
           "github_repo": "kusari-oss/darnit",
           "osv_vulns": 0,
-          "bucket": "GITHUB_API_ERROR",
-          "detail": "The read operation timed out"
+          "bucket": "REDIRECTED_GITHUB_REPO",
+          "detail": "redirected -> darnitdevorg/darnit"
         },
         {
           "name": "darnit-reproducibility",
@@ -884,6 +891,15 @@
           "detail": "public live repo (stars=68), HTTP 404 in Scorecard API"
         },
         {
+          "name": "email-validator",
+          "version": "2.3.0",
+          "purl": "pkg:pypi/email-validator@2.3.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
+        },
+        {
           "name": "genai-prices",
           "version": "0.2.5",
           "purl": "pkg:pypi/genai-prices@0.2.5",
@@ -896,6 +912,15 @@
           "name": "griffelib",
           "version": "2.1.0",
           "purl": "pkg:pypi/griffelib@2.1.0",
+          "github_repo": "mkdocstrings/griffe",
+          "osv_vulns": 0,
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=712), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "purl": "pkg:pypi/h11@0.16.0",
           "github_repo": null,
           "osv_vulns": 0,
           "bucket": "NO_GITHUB_VCS_IN_METADATA",
@@ -998,7 +1023,16 @@
           "github_repo": "modelcontextprotocol/python-sdk",
           "osv_vulns": 0,
           "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
-          "detail": "public live repo (stars=25091), HTTP 404 in Scorecard API"
+          "detail": "public live repo (stars=25092), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "nodeenv",
+          "version": "1.10.0",
+          "purl": "pkg:pypi/nodeenv@1.10.0",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
         },
         {
           "name": "pathspec",
@@ -1097,7 +1131,7 @@
           "github_repo": "astral-sh/ruff",
           "osv_vulns": 0,
           "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
-          "detail": "public live repo (stars=51963), HTTP 404 in Scorecard API"
+          "detail": "public live repo (stars=51964), HTTP 404 in Scorecard API"
         },
         {
           "name": "sigstore-models",
@@ -1105,8 +1139,8 @@
           "purl": "pkg:pypi/sigstore-models@0.0.6",
           "github_repo": "astral-sh/sigstore-models",
           "osv_vulns": 0,
-          "bucket": "GITHUB_API_ERROR",
-          "detail": "The read operation timed out"
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
         },
         {
           "name": "sigstore-rekor-types",
@@ -1125,15 +1159,6 @@
           "osv_vulns": 0,
           "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
           "detail": "public live repo (stars=12903), HTTP 404 in Scorecard API"
-        },
-        {
-          "name": "tiktoken",
-          "version": "0.14.0",
-          "purl": "pkg:pypi/tiktoken@0.14.0",
-          "github_repo": null,
-          "osv_vulns": 0,
-          "bucket": "NO_GITHUB_VCS_IN_METADATA",
-          "detail": "no GitHub URL in registry metadata / SBOM"
         },
         {
           "name": "tree-sitter-language-pack",
@@ -1159,8 +1184,8 @@
           "purl": "pkg:pypi/typing-inspection@0.4.5",
           "github_repo": "pydantic/typing-inspection",
           "osv_vulns": 0,
-          "bucket": "GITHUB_API_ERROR",
-          "detail": "The read operation timed out"
+          "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
+          "detail": "public live repo (stars=77), HTTP 404 in Scorecard API"
         },
         {
           "name": "uvicorn",
@@ -1175,39 +1200,44 @@
     },
     {
       "label": "npm (`axios/axios`)",
-      "snapshot_utc": "2026-12-08T14:51:39Z",
-      "runtime_seconds": 16.5,
+      "snapshot_utc": "2026-12-08T15:21:18Z",
+      "runtime_seconds": 30.4,
       "summary": {
         "direct": {
           "component_count": 1,
           "scored_count": 1,
           "mean_scorecard": 7.4,
           "min_scorecard": 7.4,
+          "osv_checked_count": 1,
+          "osv_error_count": 0,
           "total_osv_vulns": 0
         },
         "transitive": {
           "component_count": 25,
-          "scored_count": 17,
-          "mean_scorecard": 4.01,
+          "scored_count": 16,
+          "mean_scorecard": 4.03,
           "min_scorecard": 2,
+          "osv_checked_count": 25,
+          "osv_error_count": 0,
           "total_osv_vulns": 0
         },
         "unreachable_count": 0,
         "inherited_risk_gap_mean_to_min": 5.4,
         "unscored_transitive_osv_vulns": 0,
         "top_weak_transitive_checks": {
-          "CII-Best-Practices": 17,
-          "Fuzzing": 17,
-          "SAST": 15,
-          "Code-Review": 14,
-          "Maintained": 14,
-          "Pinned-Dependencies": 12
+          "CII-Best-Practices": 16,
+          "Fuzzing": 16,
+          "SAST": 14,
+          "Code-Review": 13,
+          "Maintained": 13,
+          "Pinned-Dependencies": 11
         }
       },
-      "unscored_transitive_count": 8,
+      "unscored_transitive_count": 9,
       "bucket_counts": {
         "LIVE_GITHUB_REPO_UNINDEXED": 7,
-        "REDIRECTED_GITHUB_REPO": 1
+        "REDIRECTED_GITHUB_REPO": 1,
+        "NO_GITHUB_VCS_IN_METADATA": 1
       },
       "unscored_components": [
         {
@@ -1263,6 +1293,15 @@
           "osv_vulns": 0,
           "bucket": "LIVE_GITHUB_REPO_UNINDEXED",
           "detail": "public live repo (stars=6), HTTP 404 in Scorecard API"
+        },
+        {
+          "name": "has-tostringtag",
+          "version": "1.0.2",
+          "purl": "pkg:npm/has-tostringtag@1.0.2",
+          "github_repo": null,
+          "osv_vulns": 0,
+          "bucket": "NO_GITHUB_VCS_IN_METADATA",
+          "detail": "no GitHub URL in registry metadata / SBOM"
         },
         {
           "name": "hasown",

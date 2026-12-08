@@ -23,6 +23,14 @@ class ScorecardResult:
     error: str | None = None
 
 
+@dataclass(frozen=True)
+class OsvQueryResult:
+    purl: str
+    status: str  # "OK" or "ERROR"
+    vuln_ids: list[str]
+    error: str | None = None
+
+
 def fetch_scorecard(
     github_repo: str, timeout: float = 15.0, retries: int = 2
 ) -> ScorecardResult:
@@ -48,8 +56,14 @@ def fetch_scorecard(
                     error=f"HTTP {exc.code}",
                 )
             last_err = f"HTTP {exc.code}"
-        except (URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-            last_err = str(exc)
+        except (
+            URLError,
+            TimeoutError,
+            json.JSONDecodeError,
+            OSError,
+            http.client.HTTPException,
+        ) as exc:
+            last_err = str(exc) or type(exc).__name__
         if attempt < retries:
             time.sleep(0.6 * (attempt + 1))
 
@@ -79,8 +93,8 @@ def fetch_scorecard(
 
 def fetch_osv_batch(
     purls: list[str], timeout: float = 20.0, retries: int = 2
-) -> dict[str, list[str]]:
-    """Query OSV.dev batch API for known vulnerability IDs per PURL with retries."""
+) -> dict[str, OsvQueryResult]:
+    """Query OSV.dev batch API for known vulnerability IDs per PURL, distinguishing OK vs ERROR."""
     if not purls:
         return {}
 
@@ -97,28 +111,49 @@ def fetch_osv_batch(
         method="POST",
     )
     payload: dict[str, Any] | None = None
+    last_err: str | None = None
     for attempt in range(retries + 1):
         try:
             with urlopen(req, timeout=timeout) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
+                last_err = None
+                break
+        except HTTPError as exc:
+            last_err = f"HTTP {exc.code}"
+            if exc.code < 500:
                 break
         except (
-            HTTPError,
             URLError,
             TimeoutError,
             json.JSONDecodeError,
             OSError,
             http.client.HTTPException,
-        ):
-            if attempt < retries:
-                time.sleep(0.8 * (attempt + 1))
+        ) as exc:
+            last_err = str(exc) or type(exc).__name__
+        if attempt < retries:
+            time.sleep(0.8 * (attempt + 1))
 
     if payload is None:
-        return {p: [] for p in purls}
+        err_msg = last_err or "request failed"
+        return {
+            p: OsvQueryResult(purl=p, status="ERROR", vuln_ids=[], error=err_msg)
+            for p in purls
+        }
 
     results = payload.get("results", []) or []
-    vuln_map: dict[str, list[str]] = {}
+    vuln_map: dict[str, OsvQueryResult] = {}
     for purl, entry in zip(purls, results):
         vulns = [v.get("id", "") for v in (entry.get("vulns") or []) if v.get("id")]
-        vuln_map[purl] = vulns
+        vuln_map[purl] = OsvQueryResult(
+            purl=purl, status="OK", vuln_ids=vulns, error=None
+        )
+    # Mark any unreturned PURL entries explicitly as ERROR rather than zero vulns.
+    for purl in purls:
+        if purl not in vuln_map:
+            vuln_map[purl] = OsvQueryResult(
+                purl=purl,
+                status="ERROR",
+                vuln_ids=[],
+                error="missing entry in OSV batch response",
+            )
     return vuln_map

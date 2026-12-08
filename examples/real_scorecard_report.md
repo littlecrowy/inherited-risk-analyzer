@@ -2,10 +2,10 @@
 
 ## Direct vs. Transitive (Inherited) Summary
 
-| Tier | Components | Scored | Mean Scorecard | Min Scorecard | Known OSV Vulns |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Direct (depth = 1) | 44 | 25 | 5.95 | 2.3 | 0 |
-| Transitive (depth >= 2) | 184 | 108 | 4.94 | 1.8 | 1 |
+| Tier | Components | Scorecard Coverage | Mean Scorecard | Min Scorecard | OSV Coverage | Known OSV Vulns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct (depth = 1) | 44 | 25/44 | 5.95 | 2.3 | 44/44 | 0 |
+| Transitive (depth >= 2) | 184 | 108/184 | 4.94 | 1.8 | 184/184 | 1 |
 
 - **Inherited Risk Gap (Direct Mean - Transitive Min):** `4.15`
 
