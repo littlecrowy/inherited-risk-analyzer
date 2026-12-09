@@ -302,3 +302,47 @@ def test_sensitivity_bounds_distinguish_robust_vs_sensitive_drops() -> None:
     ])
     assert d_sens["lower_bound_mean"] == 1.75
     assert d_sens["upper_bound_mean"] == 9.25
+
+
+def test_explicit_root_component_on_axios_sbom_is_order_independent() -> None:
+    import json
+    from pathlib import Path
+
+    sbom_path = Path(__file__).resolve().parent.parent / "examples" / "real_sboms" / "axios_syft.cdx.json"
+    sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+    reversed_sbom = json.loads(json.dumps(sbom))
+    reversed_sbom["dependencies"] = list(reversed(reversed_sbom["dependencies"]))
+
+    nodes = parse_cyclonedx_sbom(sbom, root_component_name="axios")
+    rev_nodes = parse_cyclonedx_sbom(reversed_sbom, root_component_name="axios")
+
+    assert [(n.name, n.relationship, n.min_depth) for n in nodes] == [
+        (n.name, n.relationship, n.min_depth) for n in rev_nodes
+    ]
+    roots = [n for n in nodes if n.relationship == "ROOT"]
+    directs = sorted(n.name for n in nodes if n.relationship == "DIRECT")
+    trans = [n for n in nodes if n.relationship == "TRANSITIVE"]
+
+    assert len(roots) == 1 and roots[0].name == "axios" and roots[0].min_depth == 0
+    assert roots[0].classification_source == "explicit_root_bfs"
+    assert directs == ["follow-redirects", "form-data", "https-proxy-agent"]
+    assert len(trans) == 22
+
+
+def test_axios_root_reclassification_flips_direct_vs_transitive_robustness() -> None:
+    from pathlib import Path
+    from examples.replay_snapshot import _recompute_axios_with_explicit_root
+
+    root = Path(__file__).resolve().parent.parent
+    res = _recompute_axios_with_explicit_root(
+        root / "examples" / "real_sboms" / "axios_syft.cdx.json",
+        root / "examples" / "real_axios_report.md",
+    )
+    assert res["root_score"] == 7.4
+    assert res["direct_count"] == 3 and res["direct_scored"] == 3
+    assert res["direct_mean"] == 4.6
+    assert res["trans_count"] == 22 and res["trans_scored"] == 13
+    assert res["trans_mean"] == 3.89
+    assert res["trans_bounds"] == (2.30, 6.39)
+    assert res["direct_vs_trans_robust"] is False
+    assert res["root_vs_trans_robust"] is True

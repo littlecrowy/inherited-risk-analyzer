@@ -2,7 +2,16 @@
 
 An exploratory Python prototype for **measuring inherited supply chain risk under incomplete security data**, pairing **Anchore Syft** CycloneDX SBOMs with **OpenSSF Scorecard**, **OSV.dev**, and manifest/registry provenance checks.
 
-> **Status:** Independent exploratory prototype built to investigate data coverage, measurement bias, and robustness ahead of the OpenSSF BEAR Winter 2027 mentorship (*Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*), designed to be refined collaboratively with mentors and the fellow mentee.
+> **Status:** Independent exploratory prototype built to investigate data coverage, dependency-root effects, and measurement comparability ahead of the OpenSSF BEAR Winter 2027 mentorship (*Measuring Inherited Supply Chain Risk Across Open Source Ecosystems*), designed to be refined collaboratively with mentors and the fellow mentee.
+
+### Quick Start (Offline Replay in <1 Minute)
+
+```bash
+git clone https://github.com/littlecrowy/inherited-risk-analyzer.git
+cd inherited-risk-analyzer
+python -m pip install -e ".[dev]"
+pytest -v && python examples/replay_snapshot.py
+```
 
 ---
 
@@ -35,15 +44,16 @@ Replayed offline in [`examples/sensitivity_analysis.md`](examples/sensitivity_an
 | `axios/axios` (npm) | 1/1 (100%) | `[7.40, 7.40]` | 16/25 (64%) | `[2.58, 6.18]` | `True` |
 
 - **Sensitive (`darnitdevorg/darnit`, PyPI):** With only `2/9` (22%) direct dependencies scored (observed mean `7.05`), missing direct scores easily reverse the ordering (e.g., if the 7 missing direct dependencies average `5.0`, the full direct mean becomes `5.46 < 6.40`).
-- **Robust (`axios/axios`, npm):** Its sole direct dependency scored `7.40`, while 16/25 transitive dependencies averaged `4.03`. Even if all 9 unscored transitive dependencies scored `10.0`, the transitive upper bound is `6.18 < 7.40`.
+- **Axios (`npm`) Root-Selection Correction (`ROOT = axios` vs. directory root):** In the unrooted Syft directory scan above, `axios` itself (`7.40`) was treated as the sole `DIRECT` dependency (`25` transitive, `[2.58, 6.18]`, `drop robust = True`). Re-anchoring the SBOM at `axios` (`root_component_name="axios"`) yields `1` `ROOT` (`7.40`), `3` `DIRECT` dependencies (`follow-redirects` `5.7`, `form-data` `4.2`, `https-proxy-agent` `3.9`; `3/3` scored, mean **`4.60`**), and `22` `TRANSITIVE` dependencies (`13/22` scored, mean **`3.89`**, bounds **`[2.30, 6.39]`**). Under corrected root classification:
+  - **Direct vs. Transitive (`4.60` vs. `[2.30, 6.39]`):** **Not robust (`False`)** — if the `9` unscored transitive dependencies average above `5.62`, ordering flips.
+  - **Root vs. Transitive (`7.40` vs. `[2.30, 6.39]`):** **Robust (`True`)**, directly illustrating RQ2 (`7.40 >= 7.0` root depending on weak `<= 4.0` direct/transitive packages).
 
-### Root Causes of the 131 Unscored Transitive Entries (`76 + 46 + 9`) & CLI Recovery Test
+### Root Causes of the 131 Unscored Transitive Entries (`76 + 46 + 9`) & CLI Comparability
 
-Full breakdown in [`examples/missing_scorecard_audit.md`](examples/missing_scorecard_audit.md):
+Full breakdown in [`examples/missing_scorecard_audit.md`](examples/missing_scorecard_audit.md) and [`examples/cli_recovery_and_comparability.md`](examples/cli_recovery_and_comparability.md):
 - **Candidate upper bound (classification estimate, not exhaustively executed):** `65/131 (50%)` direct GitHub candidates (`60` live unindexed repos returning API 404 + `5` GitHub redirects), `36/131 (27%)` Go vanity imports resolving to GitHub via `?go-get=1` (`<meta name="go-import">`), `29/131 (22%)` non-GitHub VCS (`golang.org/x/*`, `bitbucket.org/*`) or missing registry metadata, and `1/131 (1%)` GitHub metadata SSL timeout. Combined candidate upper bound: `101/131 (77%)`.
-- **Empirical `scorecard v5.7.0` stratified CLI recovery & API-vs-CLI comparability ([`examples/cli_recovery_and_comparability.md`](examples/cli_recovery_and_comparability.md)):**
-  - **Stratified recovery (`12/12`):** Running local `scorecard v5.7.0` on the first `4` alphabetical `LIVE_GITHUB_REPO_UNINDEXED` repos per ecosystem (`12` total: `4` Go, `4` PyPI, `4` npm) recovered **`12/12`** scores (`2.7`–`8.6`, `12.6s`–`152.6s` per repo), shifting observed transitive means by `+0.02` (Go `4.94 -> 4.96`), `-0.04` (PyPI `6.40 -> 6.36`), and `-0.01` (npm `4.03 -> 4.02`) across those `12` sampled entries.
-  - **API-vs-CLI systematic delta (`6/6` positive shift, `+0.1` to `+1.4`):** Running local `scorecard v5.7.0` on `6` already-API-scored control repos (`2` per ecosystem) produced **higher** local scores on all `6/6` repos (`+0.1` on `annotated-types/annotated-types`, `+0.6` on `aead/serpent` and `debug-js/debug`, `+0.7` on `agext/levenshtein` and `alexindigo/asynckit`, `+1.4` on `agronholm/anyio`) **even with identical `v5.7.0` and identical commit SHAs**, because the public REST API omitted `CI-Tests`, `Contributors`, `Dependency-Update-Tool`, and `Vulnerabilities` checks. API and local CLI scores therefore cannot be silently pooled without provenance and check-subset normalization.
+- **Stratified CLI recovery (`12/12` sampled repos):** Running local `scorecard v5.7.0` on the first `4` alphabetical `LIVE_GITHUB_REPO_UNINDEXED` repos per ecosystem (`12` total) recovered **`12/12`** scores (`2.7`–`8.6`, `12.6s`–`152.6s` per repo). This deterministic sample confirms local recovery works on live unindexed repos without implying all `101` candidates will succeed identically.
+- **Consistent API–CLI Score Differences in Six Matched Repositories (`+0.1` to `+1.4` across `6/6` controls):** Running local `scorecard v5.7.0` on `6` already-API-scored transitive control repos (`2` per ecosystem) produced higher local scores on all `6/6` repos (`+0.1` on `annotated-types/annotated-types`, `+0.6` on `aead/serpent` and `debug-js/debug`, `+0.7` on `agext/levenshtein` and `alexindigo/asynckit`, `+1.4` on `agronholm/anyio`). Even at matching `v5.7.0` version and commit SHAs, scan dates differed, individual checks changed (`agronholm/anyio` `Security-Policy: 0 -> 10`), and public API responses omitted `CI-Tests`, `Contributors`, `Dependency-Update-Tool`, and `Vulnerabilities`. API and local CLI scores should therefore carry provenance tags and matched check subsets rather than being pooled silently.
 
 ---
 
@@ -92,8 +102,8 @@ PYTHONPATH=src python examples/audit_missing_scorecards.py
 1. **Single-workload pilot:** One workload per ecosystem (`scorecard`, `darnit`, `axios`) cannot separate ecosystem characteristics from repository-specific quirks. Note also that the `axios` lockfile places `axios` itself as the sole direct dependency (modeling a downstream app installing `axios`).
 2. **Runtime vs. dev/test dependency mixing:** Syft directory scans ingest full lockfiles (`uv.lock`, `package-lock.json`). In `darnit`, `filelock` (36) and `virtualenv` (35) account for `71/84` (84.5%) of transitive OSV hits, alongside test/lint tools (`pytest`, `mypy`, `coverage`) present in the SBOM. Separating runtime-only vs. dev dependencies is a priority next experiment.
 3. **Heuristic root & depth inference:** When SBOM root edges are missing (`in_degree_heuristic`), a true direct dependency that is also depended on by another package will be misclassified as `TRANSITIVE`; similarly, `go.mod` `// indirect` cannot recover exact depth (`min_depth` is kept `null`).
-4. **API vs. CLI comparability:** Verified empirically in [`examples/cli_recovery_and_comparability.md`](examples/cli_recovery_and_comparability.md): across `6/6` control repos at identical `v5.7.0` commits, local CLI runs scored `+0.1` to `+1.4` higher than public `api.securityscorecards.dev` responses because the public API omitted `CI-Tests`, `Contributors`, `Dependency-Update-Tool`, and `Vulnerabilities`.
-5. **Advisory count vs. exploitability & duplication:** OSV counts measure matched package advisories, not runtime reachability, and shared advisories or monorepo repositories (e.g., multiple packages mapping to one GitHub repo) can double-count repository-level scores.
+4. **API–CLI comparability:** Verified in [`examples/cli_recovery_and_comparability.md`](examples/cli_recovery_and_comparability.md): across `6/6` matched control repos, local CLI runs scored `+0.1` to `+1.4` higher than public `api.securityscorecards.dev` responses; differing scan dates, check availability (`Security-Policy` update on `anyio`), and API check omissions (`CI-Tests`, `Contributors`, `Dependency-Update-Tool`, `Vulnerabilities`) all contribute.
+5. **Advisory count vs. posture & duplication:** Scorecard posture, OSV advisory matches (not runtime reachability), dependency exposure scope, and data uncertainty are kept separate rather than collapsed into an unvalidated composite score; monorepo duplication (multiple packages mapping to one GitHub repo) requires reporting both per-dependency and per-unique-repository counts.
 
 ---
 

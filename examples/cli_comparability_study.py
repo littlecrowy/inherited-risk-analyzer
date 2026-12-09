@@ -212,7 +212,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## 2. API-vs-CLI Comparability (6 Already-Scored Control Repos)",
+            "## 2. Consistent API–CLI Score Differences in Six Matched Repositories",
             "",
             "| Ecosystem | GitHub Repo | API Score (`ver` / `date`) | CLI Score (`ver` / `date`) | Delta (`CLI - API`) | Commit Match | Notable Check Deltas |",
             "| --- | --- | --- | --- | ---: | --- | --- |",

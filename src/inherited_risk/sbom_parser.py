@@ -67,14 +67,17 @@ def parse_gomod_direct_modules(gomod_text: str) -> set[str]:
 def parse_cyclonedx_sbom(
     sbom: dict[str, Any],
     direct_names: set[str] | None = None,
+    root_component_name: str | None = None,
 ) -> list[ComponentNode]:
     """Parse a CycloneDX JSON SBOM and classify dependencies via order-independent BFS.
 
-    Supports three real-world SBOM topologies:
-    1. Standard rooted CycloneDX where ``metadata.component.bom-ref`` appears in ``dependencies``.
-    2. Syft directory scans where ``metadata.component`` is a synthetic directory ref omitted
+    Supports four real-world SBOM topologies:
+    1. Explicit root component override (``root_component_name`` matched in ``components[]``)
+       for directory scans where ``metadata.component`` is a synthetic path hash.
+    2. Standard rooted CycloneDX where ``metadata.component.bom-ref`` appears in ``dependencies``.
+    3. Syft directory scans where ``metadata.component`` is a synthetic directory ref omitted
        from ``dependencies`` (direct roots inferred as library nodes with in-degree 0).
-    3. Flat SBOMs with an empty ``dependencies`` array (such as Syft Go scans), optionally
+    4. Flat SBOMs with an empty ``dependencies`` array (such as Syft Go scans), optionally
        classified using ``direct_names`` extracted from the ecosystem manifest (e.g. ``go.mod``).
     """
     metadata_comp = (sbom.get("metadata") or {}).get("component") or {}
@@ -110,8 +113,37 @@ def parse_cyclonedx_sbom(
     depths: dict[str, int | None] = {}
     rel_map: dict[str, str] = {}
     source_map: dict[str, str] = {}
-    if root_ref and root_ref in adjacency:
-        # Mode 1: Standard rooted CycloneDX graph
+    explicit_root_ref: str | None = None
+    if root_component_name is not None:
+        matches = sorted(
+            ref
+            for ref in library_refs
+            if raw_components[ref].get("name") == root_component_name
+        )
+        if matches and matches[0] in adjacency:
+            explicit_root_ref = matches[0]
+
+    if explicit_root_ref is not None:
+        # Mode 1: Explicit target package root in unrooted Syft directory scan
+        depths[explicit_root_ref] = 0
+        rel_map[explicit_root_ref] = "ROOT"
+        source_map[explicit_root_ref] = "explicit_root_bfs"
+        if root_ref and root_ref != explicit_root_ref:
+            depths[root_ref] = None
+            rel_map[root_ref] = "UNKNOWN"
+            source_map[root_ref] = "synthetic_directory_ignored"
+        queue: deque[str] = deque([explicit_root_ref])
+        while queue:
+            current = queue.popleft()
+            next_depth = (depths[current] or 0) + 1
+            for neighbor in adjacency.get(current, []):
+                if neighbor not in depths:
+                    depths[neighbor] = next_depth
+                    rel_map[neighbor] = "DIRECT" if next_depth == 1 else "TRANSITIVE"
+                    source_map[neighbor] = "explicit_root_bfs"
+                    queue.append(neighbor)
+    elif root_ref and root_ref in adjacency:
+        # Mode 2: Standard rooted CycloneDX graph
         depths[root_ref] = 0
         rel_map[root_ref] = "ROOT"
         source_map[root_ref] = "root"

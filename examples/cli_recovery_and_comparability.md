@@ -31,7 +31,7 @@
 | PyPI (`darnitdevorg/darnit`) | 69/115 | 6.40 | +4 refs | **6.36** | -0.04 |
 | npm (`axios/axios`) | 16/25 | 4.03 | +4 refs | **4.02** | -0.01 |
 
-## 2. API-vs-CLI Comparability (6 Already-Scored Control Repos)
+## 2. Consistent API–CLI Score Differences in Six Matched Repositories
 
 | Ecosystem | GitHub Repo | API Score (`ver` / `date`) | CLI Score (`ver` / `date`) | Delta (`CLI - API`) | Commit Match | Notable Check Deltas |
 | --- | --- | --- | --- | ---: | --- | --- |
@@ -44,5 +44,6 @@
 
 ## Methodological Takeaway
 
-- API results and local CLI runs can differ in Scorecard engine version, scan timestamp, commit SHA, and token-dependent checks (such as `Vulnerabilities`).
-- Missing API scores should be reported alongside explicit coverage & provenance tags (`api` vs. `local_cli`) before combining across collection paths.
+- Across all 6 matched control repositories, local CLI runs produced higher aggregate scores than public API responses (`+0.1` to `+1.4`).
+- Matching Scorecard version and commit SHA did not eliminate divergence: scan dates differed, individual checks changed between scans (e.g., `agronholm/anyio` `Security-Policy: 0 -> 10`), and public API payloads omitted checks (`CI-Tests`, `Contributors`, `Dependency-Update-Tool`, `Vulnerabilities`) evaluated locally.
+- Missing API scores should therefore be reported with explicit coverage and provenance tags (`api` vs. `local_cli`) and matched check subsets rather than merged silently.

@@ -13,6 +13,9 @@ authors = [
   {name = "Daokai Huang", email = "dhuang372@gatech.edu"}
 ]
 
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
 [project.scripts]
 inherited-risk = "inherited_risk.cli:main"
 
