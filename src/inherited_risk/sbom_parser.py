@@ -116,24 +116,32 @@ def parse_cyclonedx_sbom(
     rel_map: dict[str, str] = {}
     source_map: dict[str, str] = {}
     explicit_root_ref: str | None = None
-    if root_bom_ref is not None and root_bom_ref in library_refs and root_bom_ref in adjacency:
+    if root_bom_ref is not None:
+        if root_bom_ref not in library_refs:
+            raise ValueError(f"Explicit root bom-ref '{root_bom_ref}' not found in SBOM components[].")
+        if root_bom_ref not in adjacency:
+            raise ValueError(f"Explicit root bom-ref '{root_bom_ref}' has no dependency edges in SBOM dependencies[].")
         explicit_root_ref = root_bom_ref
-    elif root_purl is not None:
-        matches = sorted(
-            ref
-            for ref in library_refs
-            if raw_components[ref].get("purl") == root_purl
-        )
-        if matches and matches[0] in adjacency:
-            explicit_root_ref = matches[0]
-    elif root_component_name is not None:
-        matches = sorted(
-            ref
-            for ref in library_refs
-            if raw_components[ref].get("name") == root_component_name
-        )
-        if matches and matches[0] in adjacency:
-            explicit_root_ref = matches[0]
+    elif root_purl is not None or root_component_name is not None:
+        if root_purl is not None:
+            field_label, selector = "root_purl", root_purl
+            matches = sorted(ref for ref in library_refs if raw_components[ref].get("purl") == selector)
+        else:
+            field_label, selector = "root_component_name", root_component_name
+            matches = sorted(ref for ref in library_refs if raw_components[ref].get("name") == selector)
+
+        if not matches:
+            raise ValueError(f"Explicit {field_label} '{selector}' not found in SBOM components[].")
+        if len(matches) > 1:
+            raise ValueError(
+                f"Ambiguous {field_label} '{selector}' matched {len(matches)} components "
+                f"({', '.join(matches)}); specify a unique --root-bom-ref or --root-purl."
+            )
+        if matches[0] not in adjacency:
+            raise ValueError(
+                f"Explicit {field_label} '{selector}' ({matches[0]}) has no dependency edges in SBOM dependencies[]."
+            )
+        explicit_root_ref = matches[0]
 
     if explicit_root_ref is not None:
         # Mode 1: Explicit target package root in unrooted Syft directory scan

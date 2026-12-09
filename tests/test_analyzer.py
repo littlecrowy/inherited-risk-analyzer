@@ -411,3 +411,35 @@ def test_cli_supports_root_name_flag(tmp_path, monkeypatch) -> None:
     assert saved["summary"]["transitive"]["component_count"] == 1
     assert saved["summary"]["sensitivity"]["root_vs_transitive_robust"] is True
     assert "Root Project (`depth = 0`):" in md_out.read_text(encoding="utf-8")
+
+
+def test_explicit_root_raises_on_ambiguous_multi_version_name() -> None:
+    import pytest
+
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {"component": {"bom-ref": "dir", "name": "dir"}},
+        "components": [
+            {"bom-ref": "pkg@1.0.0", "type": "library", "name": "pkg", "purl": "pkg:npm/pkg@1.0.0"},
+            {"bom-ref": "pkg@2.0.0", "type": "library", "name": "pkg", "purl": "pkg:npm/pkg@2.0.0"},
+        ],
+        "dependencies": [{"ref": "pkg@2.0.0", "dependsOn": ["pkg@1.0.0"]}],
+    }
+    with pytest.raises(ValueError, match="Ambiguous root_component_name 'pkg'"):
+        parse_cyclonedx_sbom(sbom, root_component_name="pkg")
+
+    nodes = parse_cyclonedx_sbom(sbom, root_purl="pkg:npm/pkg@2.0.0")
+    by_ref = {n.bom_ref: n for n in nodes}
+    assert by_ref["pkg@2.0.0"].relationship == "ROOT"
+    assert by_ref["pkg@1.0.0"].relationship == "DIRECT"
+
+
+def test_explicit_root_raises_on_missing_root_selector() -> None:
+    import pytest
+
+    sbom = _sample_chain_sbom()
+    with pytest.raises(ValueError, match="not found in SBOM components"):
+        parse_cyclonedx_sbom(sbom, root_component_name="does-not-exist")
+    with pytest.raises(ValueError, match="not found in SBOM components"):
+        parse_cyclonedx_sbom(sbom, root_bom_ref="missing-ref")

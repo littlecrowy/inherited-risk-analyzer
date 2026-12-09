@@ -2,7 +2,7 @@
 
 - **Snapshot UTC:** `2026-12-09T03:26:16Z`
 - **Local Scorecard CLI:** `v5.7.0`
-- **Selection rule (deterministic, zero cherry-picking):** First `4` unique `LIVE_GITHUB_REPO_UNINDEXED` repos (case-insensitive alphabetical) per ecosystem (`12` total) + first `2` unique already-API-scored transitive repos per ecosystem (`6` controls).
+- **Selection rule (exploratory convenience sample, non-random):** First `4` unique `LIVE_GITHUB_REPO_UNINDEXED` repos (case-insensitive alphabetical) per ecosystem (`12` total, without inferring a population-wide recovery rate) + first `2` unique already-API-scored transitive repos per ecosystem (`6` controls).
 
 ## 1. Stratified CLI Recovery (12 Unindexed API-404 GitHub Repos)
 

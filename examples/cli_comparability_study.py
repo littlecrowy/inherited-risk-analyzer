@@ -164,7 +164,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         f"- **Snapshot UTC:** `{payload['generated_utc']}`",
         f"- **Local Scorecard CLI:** `{payload['cli_version_note']}`",
-        "- **Selection rule (deterministic, zero cherry-picking):** First `4` unique `LIVE_GITHUB_REPO_UNINDEXED` repos (case-insensitive alphabetical) per ecosystem (`12` total) + first `2` unique already-API-scored transitive repos per ecosystem (`6` controls).",
+        "- **Selection rule (exploratory convenience sample, non-random):** First `4` unique `LIVE_GITHUB_REPO_UNINDEXED` repos (case-insensitive alphabetical) per ecosystem (`12` total, without inferring a population-wide recovery rate) + first `2` unique already-API-scored transitive repos per ecosystem (`6` controls).",
         "",
         "## 1. Stratified CLI Recovery (12 Unindexed API-404 GitHub Repos)",
         "",
