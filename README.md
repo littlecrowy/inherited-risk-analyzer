@@ -53,6 +53,10 @@ Full breakdown in [`examples/missing_scorecard_audit.md`](examples/missing_score
    - `gomod_manifest_inference`: Used for Syft Go scans (`ossf/scorecard`, 228 modules) where Syft `v1.57.2` emits `dependencies: []`; `// indirect` entries are labeled `TRANSITIVE` with `min_depth: null` rather than assuming depth 2.
 2. **Dynamic Repo Resolution (`src/inherited_risk/registry_resolver.py`):** Resolves `pkg:pypi/...`, `pkg:npm/...`, `pkg:golang/github.com/...`, and Go `?go-get=1` vanity imports to GitHub coordinates.
 3. **Explicit Error Isolation (`src/inherited_risk/risk_clients.py`, `analyzer.py`):** `fetch_osv_batch()` returns structured `OsvQueryResult(status="OK"|"ERROR")` records so failed/timed-out queries are never miscounted as `0` vulnerabilities, and reports surface dual **Scorecard + OSV coverage**.
+4. **GUAC `v1.1.0` Ingestion Reconciliation (`src/inherited_risk/guac_client.py`, [`examples/guac_reconciliation.md`](examples/guac_reconciliation.md)):** Tested real Syft `v1.57.2` SBOMs (`axios`, `darnit`, `ossf/scorecard`) and `ossf/wg-bear#56` ordering variants against isolated `guacgql` / `guacone` `v1.1.0` instances:
+   - Unmodified Syft `specVersion: "1.7"` SBOMs failed ingestion (`0` `HasSBOM` / `0` `IsDependency`) while `guacone` still exited `0`.
+   - When normalized to `specVersion: "1.6"`, GUAC linked every package (`27` in `axios`, `125` in `darnit`, `229` in `ossf/scorecard`) to the synthetic `guac:cdx/...` root with `UNKNOWN` and `0` `INDIRECT` edges (matching all `26`/`124`/`228` library packages parsed by `sbom_parser.py` plus `1` `type: file` lockfile node per scan).
+   - Reversing `dependencies[]` on rooted `axios` (`INDIRECT: 9 -> 0`, `UNKNOWN: 19 -> 24`) and the 4-node `#56` reproducer (`INDIRECT: 2 -> 0`, `UNKNOWN: 0 -> 3`) reproduced `ossf/wg-bear#56` on released GUAC `v1.1.0`.
 
 ---
 
@@ -70,6 +74,7 @@ git clone https://github.com/littlecrowy/inherited-risk-analyzer.git
 cd inherited-risk-analyzer
 PYTHONPATH=src python -m pytest -v
 PYTHONPATH=src python examples/replay_snapshot.py
+PYTHONPATH=src python examples/guac_reconcile.py --replay
 ```
 
 ### Live Re-Collection (Networked)
@@ -93,8 +98,7 @@ PYTHONPATH=src python examples/audit_missing_scorecards.py
 ## 6. Proposed Next Steps (Collaborative Mentorship Plan)
 
 1. **Runtime vs. Dev/Test Isolation Experiment:** Compare full-repo Syft scans against runtime-only installs on `darnit` and npm workloads to measure how much OSV/Scorecard risk disappears when dev dependencies are excluded.
-2. **GUAC Ingestion Cross-Check:** Ingest the pilot Syft SBOMs into GUAC and compare dependency edges and direct/transitive classifications against this Python parser (including verifying GUAC's CycloneDX ordering behavior).
-3. **Stratified Sampling & Exhaustive CLI Calibration:** Partner with mentors and the fellow mentee on stratified sampling across PyPI, npm, and Go (building on `ossf/wg-bear#44`) and measure API-vs-CLI score drift across already-indexed repositories before combining sources.
+2. **Stratified Sampling & Exhaustive CLI Calibration:** Partner with mentors and the fellow mentee on stratified sampling across PyPI, npm, and Go (building on `ossf/wg-bear#44`) and measure API-vs-CLI score drift across already-indexed repositories before combining sources.
 
 ## License
 

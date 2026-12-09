@@ -1,0 +1,298 @@
+{
+  "snapshot_utc": "2026-12-09T03:15:56Z",
+  "guac_version": "v1.1.0",
+  "backend": "keyvalue/memmap",
+  "cases": [
+    {
+      "case": "axios_syft_raw_1_7",
+      "note": "Unmodified Syft v1.57.2 output (specVersion=1.7)",
+      "spec_version": "1.7",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"error\",\"ts\":1796786142.9142647,\"caller\":\"cmd/files.go:185\",\"msg\":\"completed ingestion with error, 0 of 1 were successful - the following files did not ingest successfully:  file:///C:\\\\Users\\\\klein\\\\AppData\\\\Local\\\\Temp\\\\tmp6heu4_r5\\\\sbom.cdx.json\",\"guac-version\":\"v1.1.0\",\"stacktrace\":\"github.com/guacsec/guac/cmd/guacone/cmd.init.func8\\n\\t/home/runner/work/guac/guac/cmd/guacone/cmd/files.go:185\\ngithub.com/spf13/cobra.(*Command).execute\\n\\t/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1019\\ngithub.com/spf13/cobra.(*Command).ExecuteC\\n\\t/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148\\ngithub.com/spf13/cobra.(*Command).Execute\\n\\t/home/runner/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071\\ngithub.com/guacsec/guac/cmd/guacone/cmd.Execute\\n\\t/home/runner/work/guac/guac/cmd/guacone/cmd/root.go:58\\nmain.main\\n\\t/home/runner/work/guac/guac/cmd/guacone/main.go:23\\nruntime.main\\n\\t/opt/hostedtoolcache/go/1.25.0/x64/src/runtime/proc.go:285\"}",
+      "has_sbom_subjects": [],
+      "reconciliation": {
+        "parser_total_deps": 26,
+        "parser_direct": 1,
+        "parser_transitive": 25,
+        "parser_classification_source": "in_degree_heuristic",
+        "guac_has_sbom_count": 0,
+        "guac_edges": {
+          "total_edges": 0,
+          "by_type": {},
+          "unique_sources": 0,
+          "unique_targets": 0
+        },
+        "coordinate_overlap": 0,
+        "parser_only_coords": [
+          "npm:agent-base@6.0.2",
+          "npm:asynckit@0.4.0",
+          "npm:axios@1.22.0",
+          "npm:call-bind-apply-helpers@1.0.2",
+          "npm:combined-stream@1.0.8",
+          "npm:debug@4.4.3",
+          "npm:delayed-stream@1.0.0",
+          "npm:dunder-proto@1.0.1",
+          "npm:es-define-property@1.0.1",
+          "npm:es-errors@1.3.0",
+          "npm:es-object-atoms@1.1.2",
+          "npm:es-set-tostringtag@2.1.0",
+          "npm:follow-redirects@1.16.3",
+          "npm:form-data@4.0.6",
+          "npm:function-bind@1.1.2",
+          "npm:get-intrinsic@1.3.0",
+          "npm:get-proto@1.0.1",
+          "npm:gopd@1.2.0",
+          "npm:has-symbols@1.1.0",
+          "npm:has-tostringtag@1.0.2",
+          "npm:hasown@2.0.4",
+          "npm:https-proxy-agent@5.0.1",
+          "npm:math-intrinsics@1.1.0",
+          "npm:mime-db@1.52.0",
+          "npm:mime-types@2.1.35",
+          "npm:ms@2.1.3"
+        ],
+        "guac_only_coords": []
+      }
+    },
+    {
+      "case": "axios_syft_1_6",
+      "note": "Syft SBOM with specVersion=1.6; synthetic directory metadata.component",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786144.5931387,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "guac:cdx/c:\\users\\klein\\.gemini\\antigravity\\scratch\\inherited-risk-analyzer\\scan_targets\\npm_app"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 26,
+        "parser_direct": 1,
+        "parser_transitive": 25,
+        "parser_classification_source": "in_degree_heuristic",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 65,
+          "by_type": {
+            "DIRECT": 38,
+            "UNKNOWN": 27
+          },
+          "unique_sources": 16,
+          "unique_targets": 27
+        },
+        "coordinate_overlap": 26,
+        "parser_only_coords": [],
+        "guac_only_coords": [
+          "guac:files/package-lock.json"
+        ]
+      }
+    },
+    {
+      "case": "axios_syft_1_6_reversed",
+      "note": "Same Syft SBOM with dependencies[] reversed (#56 order check)",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786146.3737493,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "guac:cdx/c:\\users\\klein\\.gemini\\antigravity\\scratch\\inherited-risk-analyzer\\scan_targets\\npm_app"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 26,
+        "parser_direct": 1,
+        "parser_transitive": 25,
+        "parser_classification_source": "in_degree_heuristic",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 65,
+          "by_type": {
+            "DIRECT": 38,
+            "UNKNOWN": 27
+          },
+          "unique_sources": 16,
+          "unique_targets": 27
+        },
+        "coordinate_overlap": 26,
+        "parser_only_coords": [],
+        "guac_only_coords": [
+          "guac:files/package-lock.json"
+        ]
+      }
+    },
+    {
+      "case": "axios_rooted_first",
+      "note": "Rooted at axios@1.22.0 with axios first in dependencies[]",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786148.0812905,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "npm:axios@1.22.0"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 25,
+        "parser_direct": 3,
+        "parser_transitive": 22,
+        "parser_classification_source": "cyclonedx_root_bfs",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 66,
+          "by_type": {
+            "DIRECT": 38,
+            "INDIRECT": 9,
+            "UNKNOWN": 19
+          },
+          "unique_sources": 15,
+          "unique_targets": 25
+        },
+        "coordinate_overlap": 25,
+        "parser_only_coords": [],
+        "guac_only_coords": []
+      }
+    },
+    {
+      "case": "axios_rooted_last",
+      "note": "Rooted at axios@1.22.0 with dependencies[] reversed (#56 order check)",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786149.856419,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "npm:axios@1.22.0"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 25,
+        "parser_direct": 3,
+        "parser_transitive": 22,
+        "parser_classification_source": "cyclonedx_root_bfs",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 62,
+          "by_type": {
+            "DIRECT": 38,
+            "UNKNOWN": 24
+          },
+          "unique_sources": 15,
+          "unique_targets": 25
+        },
+        "coordinate_overlap": 25,
+        "parser_only_coords": [],
+        "guac_only_coords": []
+      }
+    },
+    {
+      "case": "darnit_syft_1_6",
+      "note": "Syft PyPI directory SBOM normalized to specVersion=1.6",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786151.7944093,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "guac:cdx/c:\\users\\klein\\.gemini\\antigravity\\scratch\\inherited-risk-analyzer\\scan_targets\\darnit"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 124,
+        "parser_direct": 9,
+        "parser_transitive": 115,
+        "parser_classification_source": "in_degree_heuristic",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 360,
+          "by_type": {
+            "UNKNOWN": 125,
+            "DIRECT": 235
+          },
+          "unique_sources": 69,
+          "unique_targets": 125
+        },
+        "coordinate_overlap": 124,
+        "parser_only_coords": [],
+        "guac_only_coords": [
+          "guac:files/uv.lock"
+        ]
+      }
+    },
+    {
+      "case": "scorecard_syft_1_6",
+      "note": "Syft flat Go SBOM (dependencies=[]) normalized to specVersion=1.6",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786153.6615229,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "guac:cdx/c:\\users\\klein\\.gemini\\antigravity\\scratch\\inherited-risk-analyzer\\scan_targets\\scorecard"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 228,
+        "parser_direct": 44,
+        "parser_transitive": 184,
+        "parser_classification_source": "gomod_manifest_inference",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 229,
+          "by_type": {
+            "UNKNOWN": 229
+          },
+          "unique_sources": 1,
+          "unique_targets": 229
+        },
+        "coordinate_overlap": 228,
+        "parser_only_coords": [],
+        "guac_only_coords": [
+          "guac:files/go.mod"
+        ]
+      }
+    },
+    {
+      "case": "issue_56_minimal_first",
+      "note": "wg-bear#56 4-node reproducer (root-first)",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786155.2378538,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "npm:app@1.0.0"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 3,
+        "parser_direct": 1,
+        "parser_transitive": 2,
+        "parser_classification_source": "cyclonedx_root_bfs",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 5,
+          "by_type": {
+            "INDIRECT": 2,
+            "DIRECT": 3
+          },
+          "unique_sources": 3,
+          "unique_targets": 3
+        },
+        "coordinate_overlap": 3,
+        "parser_only_coords": [],
+        "guac_only_coords": []
+      }
+    },
+    {
+      "case": "issue_56_minimal_last",
+      "note": "wg-bear#56 4-node reproducer (root-last)",
+      "spec_version": "1.6",
+      "guacone_returncode": 0,
+      "guacone_status": "{\"level\":\"info\",\"ts\":1796786156.769328,\"caller\":\"cmd/files.go:188\",\"msg\":\"completed ingesting 1 documents of 1\",\"guac-version\":\"v1.1.0\"}",
+      "has_sbom_subjects": [
+        "npm:app@1.0.0"
+      ],
+      "reconciliation": {
+        "parser_total_deps": 3,
+        "parser_direct": 1,
+        "parser_transitive": 2,
+        "parser_classification_source": "cyclonedx_root_bfs",
+        "guac_has_sbom_count": 1,
+        "guac_edges": {
+          "total_edges": 6,
+          "by_type": {
+            "UNKNOWN": 3,
+            "DIRECT": 3
+          },
+          "unique_sources": 3,
+          "unique_targets": 3
+        },
+        "coordinate_overlap": 3,
+        "parser_only_coords": [],
+        "guac_only_coords": []
+      }
+    }
+  ]
+}
