@@ -68,12 +68,14 @@ def parse_cyclonedx_sbom(
     sbom: dict[str, Any],
     direct_names: set[str] | None = None,
     root_component_name: str | None = None,
+    root_purl: str | None = None,
+    root_bom_ref: str | None = None,
 ) -> list[ComponentNode]:
     """Parse a CycloneDX JSON SBOM and classify dependencies via order-independent BFS.
 
     Supports four real-world SBOM topologies:
-    1. Explicit root component override (``root_component_name`` matched in ``components[]``)
-       for directory scans where ``metadata.component`` is a synthetic path hash.
+    1. Explicit root component override (``root_bom_ref``, ``root_purl``, or ``root_component_name``
+       matched in ``components[]``) for directory scans where ``metadata.component`` is a synthetic path hash.
     2. Standard rooted CycloneDX where ``metadata.component.bom-ref`` appears in ``dependencies``.
     3. Syft directory scans where ``metadata.component`` is a synthetic directory ref omitted
        from ``dependencies`` (direct roots inferred as library nodes with in-degree 0).
@@ -114,7 +116,17 @@ def parse_cyclonedx_sbom(
     rel_map: dict[str, str] = {}
     source_map: dict[str, str] = {}
     explicit_root_ref: str | None = None
-    if root_component_name is not None:
+    if root_bom_ref is not None and root_bom_ref in library_refs and root_bom_ref in adjacency:
+        explicit_root_ref = root_bom_ref
+    elif root_purl is not None:
+        matches = sorted(
+            ref
+            for ref in library_refs
+            if raw_components[ref].get("purl") == root_purl
+        )
+        if matches and matches[0] in adjacency:
+            explicit_root_ref = matches[0]
+    elif root_component_name is not None:
         matches = sorted(
             ref
             for ref in library_refs

@@ -100,16 +100,30 @@ def analyze_sbom(
     max_workers: int = 12,
     direct_names: set[str] | None = None,
     application_name: str | None = None,
+    root_component_name: str | None = None,
+    root_purl: str | None = None,
+    root_bom_ref: str | None = None,
 ) -> dict[str, Any]:
     """Evaluate direct vs. transitive (inherited) supply chain risk for a CycloneDX SBOM."""
-    nodes: list[ComponentNode] = parse_cyclonedx_sbom(sbom, direct_names=direct_names)
-    non_root = [n for n in nodes if n.relationship != "ROOT"]
-    purls = [n.purl for n in non_root if n.purl]
+    nodes: list[ComponentNode] = parse_cyclonedx_sbom(
+        sbom,
+        direct_names=direct_names,
+        root_component_name=root_component_name,
+        root_purl=root_purl,
+        root_bom_ref=root_bom_ref,
+    )
+    root_nodes = [n for n in nodes if n.relationship == "ROOT"]
+    dep_nodes = [n for n in nodes if n.relationship not in {"ROOT", "UNKNOWN"}]
+    eval_nodes = [
+        *[n for n in root_nodes if n.purl or n.github_repo or n.classification_source == "explicit_root_bfs"],
+        *dep_nodes,
+    ]
+    purls = [n.purl for n in eval_nodes if n.purl]
     osv_map = osv_fetcher(purls) if purls else {}
 
     # 1. Resolve missing GitHub repos from PURLs concurrently.
     purls_to_resolve = sorted(
-        {n.purl for n in non_root if not n.github_repo and n.purl}
+        {n.purl for n in eval_nodes if not n.github_repo and n.purl}
     )
     repo_cache: dict[str, str | None] = {}
     if purls_to_resolve and repo_resolver is not None:
@@ -118,7 +132,7 @@ def analyze_sbom(
         repo_cache = dict(zip(purls_to_resolve, resolved_vals))
 
     node_repos: dict[str, str | None] = {}
-    for node in non_root:
+    for node in eval_nodes:
         node_repos[node.bom_ref] = node.github_repo or (
             repo_cache.get(node.purl) if node.purl else None
         )
@@ -134,7 +148,7 @@ def analyze_sbom(
     evaluated: list[EvaluatedComponent] = []
     low_check_counter: Counter[str] = Counter()
 
-    for node in non_root:
+    for node in dep_nodes:
         github_repo = node_repos[node.bom_ref]
         sc = scorecard_cache.get(github_repo) if github_repo else None
 
@@ -203,13 +217,50 @@ def analyze_sbom(
         if c.scorecard_score is None and c.osv_status == "OK"
     )
 
+    root_summary: dict[str, Any] | None = None
+    real_roots = [
+        n
+        for n in root_nodes
+        if n.purl or n.github_repo or n.classification_source == "explicit_root_bfs"
+    ]
+    if real_roots:
+        rnode = real_roots[0]
+        r_repo = node_repos.get(rnode.bom_ref)
+        r_sc = scorecard_cache.get(r_repo) if r_repo else None
+        r_osv_status, r_osv_vulns, _ = _normalize_osv_entry(
+            rnode.purl, osv_map.get(rnode.purl) if rnode.purl else None
+        )
+        root_summary = {
+            "name": rnode.name,
+            "version": rnode.version,
+            "purl": rnode.purl,
+            "github_repo": r_repo,
+            "scorecard_score": r_sc.score if r_sc else None,
+            "osv_status": r_osv_status,
+            "osv_vuln_count": len(r_osv_vulns),
+            "classification_source": rnode.classification_source,
+        }
+
+    root_vs_transitive_robust: bool | None = None
+    if (
+        root_summary is not None
+        and root_summary["scorecard_score"] is not None
+        and transitive_bounds["upper_bound_mean"] is not None
+    ):
+        root_vs_transitive_robust = (
+            root_summary["scorecard_score"] > transitive_bounds["upper_bound_mean"]
+        )
+
     root_name = application_name or (
-        ((sbom.get("metadata") or {}).get("component") or {}).get("name", "unknown-app")
+        root_summary["name"]
+        if root_summary is not None
+        else ((sbom.get("metadata") or {}).get("component") or {}).get("name", "unknown-app")
     )
 
     return {
         "application": root_name,
         "summary": {
+            "root": root_summary,
             "direct": direct_summary,
             "transitive": transitive_summary,
             "unreachable_count": len(unreachable_items),
@@ -220,6 +271,7 @@ def analyze_sbom(
                 "direct": direct_bounds,
                 "transitive": transitive_bounds,
                 "drop_robust_to_missingness": drop_robust,
+                "root_vs_transitive_robust": root_vs_transitive_robust,
             },
         },
         "components": [asdict(c) for c in evaluated],
@@ -229,6 +281,7 @@ def analyze_sbom(
 def render_markdown_report(report: dict[str, Any]) -> str:
     """Render an analysis result dict into a concise Markdown report."""
     app = report["application"]
+    root_info = report["summary"].get("root")
     d = report["summary"]["direct"]
     t = report["summary"]["transitive"]
     gap = report["summary"]["inherited_risk_gap_mean_to_min"]
@@ -238,19 +291,33 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "",
         "## Direct vs. Transitive (Inherited) Summary",
         "",
+    ]
+    if root_info:
+        r_sc = (
+            f"{root_info['scorecard_score']:.2f}"
+            if isinstance(root_info.get("scorecard_score"), (int, float))
+            else "N/A"
+        )
+        lines.extend([
+            f"- **Root Project (`depth = 0`):** `{root_info['name']}` (repo: `{root_info.get('github_repo') or '-'}`, Scorecard: `{r_sc}`, OSV vulns: `{root_info.get('osv_vuln_count', 0)}`)",
+            "",
+        ])
+    lines.extend([
         "| Tier | Components | Scorecard Coverage | Mean Scorecard | Min Scorecard | OSV Coverage | Known OSV Vulns |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
         f"| Direct (depth = 1) | {d['component_count']} | {d['scored_count']}/{d['component_count']} | {d['mean_scorecard'] if d['mean_scorecard'] is not None else 'N/A'} | {d['min_scorecard'] if d['min_scorecard'] is not None else 'N/A'} | {d['osv_checked_count']}/{d['component_count']} | {d['total_osv_vulns']} |",
         f"| Transitive (depth >= 2) | {t['component_count']} | {t['scored_count']}/{t['component_count']} | {t['mean_scorecard'] if t['mean_scorecard'] is not None else 'N/A'} | {t['min_scorecard'] if t['min_scorecard'] is not None else 'N/A'} | {t['osv_checked_count']}/{t['component_count']} | {t['total_osv_vulns']} |",
         "",
         f"- **Inherited Risk Gap (Direct Mean - Transitive Min):** `{gap if gap is not None else 'N/A'}`",
-    ]
+    ])
     sens = report["summary"].get("sensitivity") or {}
     db = sens.get("direct") or {}
     tb = sens.get("transitive") or {}
     if db.get("lower_bound_mean") is not None and tb.get("lower_bound_mean") is not None:
+        root_rob = sens.get("root_vs_transitive_robust")
+        extra = f"; Root vs. Transitive drop robust: `{root_rob}`" if root_rob is not None else ""
         lines.append(
-            f"- **Scorecard Missing-Data Sensitivity Bounds (`[0, 10]`):** Direct `[{db['lower_bound_mean']}, {db['upper_bound_mean']}]` vs. Transitive `[{tb['lower_bound_mean']}, {tb['upper_bound_mean']}]` (Drop robust: `{sens.get('drop_robust_to_missingness')}`)"
+            f"- **Scorecard Missing-Data Sensitivity Bounds (`[0, 10]`):** Direct `[{db['lower_bound_mean']}, {db['upper_bound_mean']}]` vs. Transitive `[{tb['lower_bound_mean']}, {tb['upper_bound_mean']}]` (Direct vs. Transitive drop robust: `{sens.get('drop_robust_to_missingness')}`{extra})"
         )
     lines.extend([
         "",

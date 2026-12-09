@@ -17,7 +17,9 @@ pytest -v && python examples/replay_snapshot.py
 
 ## 1. Research Question
 
-When measuring whether projects with strong security posture depend on weaker transitive software, **how much do incomplete OpenSSF Scorecard data, missing OSV query responses, and heuristic dependency-tree reconstruction alter the resulting risk estimates—and which conclusions remain robust under worst-case missingness?**
+**Core question:** *How robust are inherited supply-chain risk measurements to incomplete security data and dependency graph construction choices?*
+
+When measuring whether projects with strong security posture depend on weaker transitive software, how much do incomplete OpenSSF Scorecard data, missing OSV query responses, API-vs-CLI measurement differences, and SBOM root/edge reconstruction alter the resulting estimates—and which conclusions remain robust under worst-case missingness?
 
 ---
 
@@ -44,9 +46,9 @@ Replayed offline in [`examples/sensitivity_analysis.md`](examples/sensitivity_an
 | `axios/axios` (npm) | 1/1 (100%) | `[7.40, 7.40]` | 16/25 (64%) | `[2.58, 6.18]` | `True` |
 
 - **Sensitive (`darnitdevorg/darnit`, PyPI):** With only `2/9` (22%) direct dependencies scored (observed mean `7.05`), missing direct scores easily reverse the ordering (e.g., if the 7 missing direct dependencies average `5.0`, the full direct mean becomes `5.46 < 6.40`).
-- **Axios (`npm`) Root-Selection Correction (`ROOT = axios` vs. directory root):** In the unrooted Syft directory scan above, `axios` itself (`7.40`) was treated as the sole `DIRECT` dependency (`25` transitive, `[2.58, 6.18]`, `drop robust = True`). Re-anchoring the SBOM at `axios` (`root_component_name="axios"`) yields `1` `ROOT` (`7.40`), `3` `DIRECT` dependencies (`follow-redirects` `5.7`, `form-data` `4.2`, `https-proxy-agent` `3.9`; `3/3` scored, mean **`4.60`**), and `22` `TRANSITIVE` dependencies (`13/22` scored, mean **`3.89`**, bounds **`[2.30, 6.39]`**). Under corrected root classification:
+- **Axios (`npm`) Root-Selection Correction (`ROOT = axios` vs. directory root):** In the unrooted Syft directory scan above, `axios` itself (`7.40`) was treated as the sole `DIRECT` dependency (`25` transitive, `[2.58, 6.18]`, `drop robust = True`). Re-anchoring the SBOM through the unified pipeline (`analyze_sbom(..., root_component_name="axios")` / CLI `--root-name axios`) yields `1` `ROOT` (`7.40`), `3` `DIRECT` dependencies (`follow-redirects` `5.7`, `form-data` `4.2`, `https-proxy-agent` `3.9`; `3/3` scored, mean **`4.60`**), and `22` `TRANSITIVE` dependencies (`13/22` scored, mean **`3.89`**, bounds **`[2.30, 6.39]`**). Under corrected root classification:
   - **Direct vs. Transitive (`4.60` vs. `[2.30, 6.39]`):** **Not robust (`False`)** — if the `9` unscored transitive dependencies average above `5.62`, ordering flips.
-  - **Root vs. Transitive (`7.40` vs. `[2.30, 6.39]`):** **Robust (`True`)**, directly illustrating RQ2 (`7.40 >= 7.0` root depending on weak `<= 4.0` direct/transitive packages).
+  - **Root vs. Transitive (`7.40` vs. `[2.30, 6.39]`):** **Robust (`True`)**, illustrating RQ2 (`7.40 >= 7.0` root depending on `1/3` weak direct dependency `https-proxy-agent` = `3.9`, and `9/13` [`69.2%`] scored transitive dependencies `<= 4.0`, i.e., `9/22` [`40.9%`] confirmed across all transitive dependencies or `40.9%–81.8%` accounting for the `9` unscored entries).
 
 ### Root Causes of the 131 Unscored Transitive Entries (`76 + 46 + 9`) & CLI Comparability
 
@@ -59,7 +61,8 @@ Full breakdown in [`examples/missing_scorecard_audit.md`](examples/missing_score
 
 ## 3. Methodology & Classification Provenance
 
-1. **Order-Independent Graph Parsing & Provenance (`src/inherited_risk/sbom_parser.py`):** Every node records a `classification_source`:
+1. **Order-Independent Graph Parsing & Unified Root Selection (`src/inherited_risk/sbom_parser.py`, `analyzer.py`, `cli.py`):** Supports `--root-name`, `--root-purl`, and `--root-bom-ref` to evaluate `ROOT` (`depth=0`) alongside `DIRECT`/`TRANSITIVE` tiers, and records `classification_source` per node:
+   - `explicit_root_bfs`: BFS anchored at an explicitly specified component inside an unrooted directory scan (ignoring synthetic directory hashes).
    - `cyclonedx_root_bfs`: Shortest-path BFS from `metadata.component` when present in `dependencies[]` (resilient to cycles and array reordering).
    - `in_degree_heuristic`: Used for Syft directory scans (`darnit`, `axios`) where `metadata.component` is a synthetic directory hash absent from `dependencies[]`.
    - `gomod_manifest_inference`: Used for Syft Go scans (`ossf/scorecard`, 228 modules) where Syft `v1.57.2` emits `dependencies: []`; `// indirect` entries are labeled `TRANSITIVE` with `min_depth: null` rather than assuming depth 2.

@@ -23,10 +23,30 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional path to write Markdown report.",
     )
+    parser.add_argument(
+        "--root-name",
+        default=None,
+        help="Optional component name in SBOM components[] to treat as ROOT (depth=0).",
+    )
+    parser.add_argument(
+        "--root-purl",
+        default=None,
+        help="Optional component PURL in SBOM components[] to treat as ROOT (depth=0).",
+    )
+    parser.add_argument(
+        "--root-bom-ref",
+        default=None,
+        help="Optional component bom-ref in SBOM components[] to treat as ROOT (depth=0).",
+    )
     args = parser.parse_args(argv)
 
     sbom_data = json.loads(args.sbom.read_text(encoding="utf-8"))
-    report = analyze_sbom(sbom_data)
+    report = analyze_sbom(
+        sbom_data,
+        root_component_name=args.root_name,
+        root_purl=args.root_purl,
+        root_bom_ref=args.root_bom_ref,
+    )
     md = render_markdown_report(report)
 
     if args.json_out:

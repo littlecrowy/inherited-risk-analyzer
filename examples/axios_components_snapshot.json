@@ -1,0 +1,214 @@
+{
+  "snapshot_utc": "2026-12-08T15:21:18Z",
+  "root_name": "axios",
+  "components": [
+    {
+      "bom_ref": "pkg:npm/agent-base@6.0.2?package-id=12d1ed2dd95a1a7c",
+      "name": "agent-base",
+      "version": "6.0.2",
+      "purl": "pkg:npm/agent-base@6.0.2",
+      "github_repo": "TooTallNate/proxy-agents",
+      "scorecard_score": 3.9
+    },
+    {
+      "bom_ref": "pkg:npm/asynckit@0.4.0?package-id=3f371bd1625a90e5",
+      "name": "asynckit",
+      "version": "0.4.0",
+      "purl": "pkg:npm/asynckit@0.4.0",
+      "github_repo": "alexindigo/asynckit",
+      "scorecard_score": 2.0
+    },
+    {
+      "bom_ref": "pkg:npm/axios@1.22.0?package-id=cc6640b5ca99aea4",
+      "name": "axios",
+      "version": "1.22.0",
+      "purl": "pkg:npm/axios@1.22.0",
+      "github_repo": "axios/axios",
+      "scorecard_score": 7.4
+    },
+    {
+      "bom_ref": "pkg:npm/call-bind-apply-helpers@1.0.2?package-id=2303cf02934afa6a",
+      "name": "call-bind-apply-helpers",
+      "version": "1.0.2",
+      "purl": "pkg:npm/call-bind-apply-helpers@1.0.2",
+      "github_repo": "ljharb/call-bind-apply-helpers",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/combined-stream@1.0.8?package-id=6feb2abce081a13b",
+      "name": "combined-stream",
+      "version": "1.0.8",
+      "purl": "pkg:npm/combined-stream@1.0.8",
+      "github_repo": "felixge/node-combined-stream",
+      "scorecard_score": 2.1
+    },
+    {
+      "bom_ref": "pkg:npm/debug@4.4.3?package-id=96b0606cb5228062",
+      "name": "debug",
+      "version": "4.4.3",
+      "purl": "pkg:npm/debug@4.4.3",
+      "github_repo": "debug-js/debug",
+      "scorecard_score": 2.8
+    },
+    {
+      "bom_ref": "pkg:npm/delayed-stream@1.0.0?package-id=c23340a58ec36159",
+      "name": "delayed-stream",
+      "version": "1.0.0",
+      "purl": "pkg:npm/delayed-stream@1.0.0",
+      "github_repo": "felixge/node-delayed-stream",
+      "scorecard_score": 2.0
+    },
+    {
+      "bom_ref": "pkg:npm/dunder-proto@1.0.1?package-id=23d9641db70f3051",
+      "name": "dunder-proto",
+      "version": "1.0.1",
+      "purl": "pkg:npm/dunder-proto@1.0.1",
+      "github_repo": "es-shims/dunder-proto",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/es-define-property@1.0.1?package-id=198a07fe3b41a7bb",
+      "name": "es-define-property",
+      "version": "1.0.1",
+      "purl": "pkg:npm/es-define-property@1.0.1",
+      "github_repo": "ljharb/es-define-property",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/es-errors@1.3.0?package-id=524e10cb2d7467ea",
+      "name": "es-errors",
+      "version": "1.3.0",
+      "purl": "pkg:npm/es-errors@1.3.0",
+      "github_repo": "ljharb/es-errors",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/es-object-atoms@1.1.2?package-id=d98c6075944b50e7",
+      "name": "es-object-atoms",
+      "version": "1.1.2",
+      "purl": "pkg:npm/es-object-atoms@1.1.2",
+      "github_repo": "ljharb/es-object-atoms",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/es-set-tostringtag@2.1.0?package-id=8f498e19379b53ea",
+      "name": "es-set-tostringtag",
+      "version": "2.1.0",
+      "purl": "pkg:npm/es-set-tostringtag@2.1.0",
+      "github_repo": "es-shims/es-set-tostringtag",
+      "scorecard_score": 3.4
+    },
+    {
+      "bom_ref": "pkg:npm/follow-redirects@1.16.3?package-id=b7abd8f730b351c8",
+      "name": "follow-redirects",
+      "version": "1.16.3",
+      "purl": "pkg:npm/follow-redirects@1.16.3",
+      "github_repo": "follow-redirects/follow-redirects",
+      "scorecard_score": 5.7
+    },
+    {
+      "bom_ref": "pkg:npm/form-data@4.0.6?package-id=240a09ab76002ede",
+      "name": "form-data",
+      "version": "4.0.6",
+      "purl": "pkg:npm/form-data@4.0.6",
+      "github_repo": "form-data/form-data",
+      "scorecard_score": 4.2
+    },
+    {
+      "bom_ref": "pkg:npm/function-bind@1.1.2?package-id=a9db1e71931f56ac",
+      "name": "function-bind",
+      "version": "1.1.2",
+      "purl": "pkg:npm/function-bind@1.1.2",
+      "github_repo": "Raynos/function-bind",
+      "scorecard_score": 4.5
+    },
+    {
+      "bom_ref": "pkg:npm/get-intrinsic@1.3.0?package-id=338eac46e71d483e",
+      "name": "get-intrinsic",
+      "version": "1.3.0",
+      "purl": "pkg:npm/get-intrinsic@1.3.0",
+      "github_repo": "ljharb/get-intrinsic",
+      "scorecard_score": 3.8
+    },
+    {
+      "bom_ref": "pkg:npm/get-proto@1.0.1?package-id=64572c87855a75b1",
+      "name": "get-proto",
+      "version": "1.0.1",
+      "purl": "pkg:npm/get-proto@1.0.1",
+      "github_repo": "ljharb/get-proto",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/gopd@1.2.0?package-id=2f2433574e565258",
+      "name": "gopd",
+      "version": "1.2.0",
+      "purl": "pkg:npm/gopd@1.2.0",
+      "github_repo": "ljharb/gopd",
+      "scorecard_score": 3.8
+    },
+    {
+      "bom_ref": "pkg:npm/has-symbols@1.1.0?package-id=fcd80b2c54be3c8f",
+      "name": "has-symbols",
+      "version": "1.1.0",
+      "purl": "pkg:npm/has-symbols@1.1.0",
+      "github_repo": "inspect-js/has-symbols",
+      "scorecard_score": 3.8
+    },
+    {
+      "bom_ref": "pkg:npm/has-tostringtag@1.0.2?package-id=7749e9981a33e1c1",
+      "name": "has-tostringtag",
+      "version": "1.0.2",
+      "purl": "pkg:npm/has-tostringtag@1.0.2",
+      "github_repo": null,
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/hasown@2.0.4?package-id=ad3baa160b5a466b",
+      "name": "hasown",
+      "version": "2.0.4",
+      "purl": "pkg:npm/hasown@2.0.4",
+      "github_repo": "inspect-js/hasOwn",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/https-proxy-agent@5.0.1?package-id=ac843d04db23cee1",
+      "name": "https-proxy-agent",
+      "version": "5.0.1",
+      "purl": "pkg:npm/https-proxy-agent@5.0.1",
+      "github_repo": "TooTallNate/proxy-agents",
+      "scorecard_score": 3.9
+    },
+    {
+      "bom_ref": "pkg:npm/math-intrinsics@1.1.0?package-id=87a83232f7674dbc",
+      "name": "math-intrinsics",
+      "version": "1.1.0",
+      "purl": "pkg:npm/math-intrinsics@1.1.0",
+      "github_repo": "es-shims/math-intrinsics",
+      "scorecard_score": null
+    },
+    {
+      "bom_ref": "pkg:npm/mime-db@1.52.0?package-id=e010d1b3c9ab0c02",
+      "name": "mime-db",
+      "version": "1.52.0",
+      "purl": "pkg:npm/mime-db@1.52.0",
+      "github_repo": "jshttp/mime-db",
+      "scorecard_score": 6.6
+    },
+    {
+      "bom_ref": "pkg:npm/mime-types@2.1.35?package-id=d035c2d2cba76761",
+      "name": "mime-types",
+      "version": "2.1.35",
+      "purl": "pkg:npm/mime-types@2.1.35",
+      "github_repo": "jshttp/mime-types",
+      "scorecard_score": 6.9
+    },
+    {
+      "bom_ref": "pkg:npm/ms@2.1.3?package-id=bb1077662b3cb7e0",
+      "name": "ms",
+      "version": "2.1.3",
+      "purl": "pkg:npm/ms@2.1.3",
+      "github_repo": "vercel/ms",
+      "scorecard_score": 5.0
+    }
+  ]
+}

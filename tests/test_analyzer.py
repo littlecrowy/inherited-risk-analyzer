@@ -331,12 +331,12 @@ def test_explicit_root_component_on_axios_sbom_is_order_independent() -> None:
 
 def test_axios_root_reclassification_flips_direct_vs_transitive_robustness() -> None:
     from pathlib import Path
-    from examples.replay_snapshot import _recompute_axios_with_explicit_root
+    from examples.replay_snapshot import replay_axios_root_corrected
 
     root = Path(__file__).resolve().parent.parent
-    res = _recompute_axios_with_explicit_root(
+    res = replay_axios_root_corrected(
         root / "examples" / "real_sboms" / "axios_syft.cdx.json",
-        root / "examples" / "real_axios_report.md",
+        root / "examples" / "axios_components_snapshot.json",
     )
     assert res["root_score"] == 7.4
     assert res["direct_count"] == 3 and res["direct_scored"] == 3
@@ -346,3 +346,68 @@ def test_axios_root_reclassification_flips_direct_vs_transitive_robustness() -> 
     assert res["trans_bounds"] == (2.30, 6.39)
     assert res["direct_vs_trans_robust"] is False
     assert res["root_vs_trans_robust"] is True
+    assert res["weak_trans_confirmed"] == 9
+    assert res["weak_trans_scored_pct"] == 69.2
+    assert res["weak_trans_total_lo"] == 40.9
+    assert res["weak_trans_total_hi"] == 81.8
+
+
+def test_cli_supports_root_name_flag(tmp_path, monkeypatch) -> None:
+    import json
+    import inherited_risk.analyzer as analyzer_mod
+    from inherited_risk.cli import main as cli_main
+    from inherited_risk.risk_clients import OsvQueryResult
+
+    sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "metadata": {"component": {"bom-ref": "dir-root", "name": "dir-root"}},
+        "components": [
+            {"bom-ref": "app-ref", "type": "library", "name": "my-app", "purl": "pkg:npm/my-app@1.0.0"},
+            {"bom-ref": "d1", "type": "library", "name": "direct-pkg", "purl": "pkg:npm/direct-pkg@1.0.0"},
+            {"bom-ref": "t1", "type": "library", "name": "trans-pkg", "purl": "pkg:npm/trans-pkg@1.0.0"},
+        ],
+        "dependencies": [
+            {"ref": "app-ref", "dependsOn": ["d1"]},
+            {"ref": "d1", "dependsOn": ["t1"]},
+        ],
+    }
+    sbom_file = tmp_path / "sbom.json"
+    json_out = tmp_path / "report.json"
+    md_out = tmp_path / "report.md"
+    sbom_file.write_text(json.dumps(sbom), encoding="utf-8")
+
+    monkeypatch.setattr(analyzer_mod, "resolve_github_from_purl", lambda p: f"org/{p.split('/')[-1].split('@')[0]}")
+    scores = {"org/my-app": 8.0, "org/direct-pkg": 5.0, "org/trans-pkg": 3.0}
+    monkeypatch.setattr(
+        analyzer_mod,
+        "fetch_scorecard",
+        lambda repo: ScorecardResult(repo, scores.get(repo), "2026-12-09", {}),
+    )
+    monkeypatch.setattr(
+        analyzer_mod,
+        "fetch_osv_batch",
+        lambda purls: {p: OsvQueryResult(p, "OK", []) for p in purls},
+    )
+    # Also update default arguments bound in analyze_sbom via a thin wrapper in analyzer_mod? Wait: cli imports analyze_sbom directly.
+    # Since analyze_sbom binds defaults at definition time, override via __defaults__ restoration in monkeypatch or call cli with default kwargs?
+    monkeypatch.setattr(
+        "inherited_risk.cli.analyze_sbom",
+        lambda data, **kw: analyzer_mod.analyze_sbom(
+            data,
+            scorecard_fetcher=lambda repo: ScorecardResult(repo, scores.get(repo), "2026-12-09", {}),
+            osv_fetcher=lambda purls: {p: OsvQueryResult(p, "OK", []) for p in purls},
+            repo_resolver=lambda p: f"org/{p.split('/')[-1].split('@')[0]}",
+            **kw,
+        ),
+    )
+
+    rc = cli_main([str(sbom_file), "--root-name", "my-app", "--json-out", str(json_out), "--md-out", str(md_out)])
+    assert rc == 0
+    saved = json.loads(json_out.read_text(encoding="utf-8"))
+    assert saved["application"] == "my-app"
+    assert saved["summary"]["root"]["scorecard_score"] == 8.0
+    assert saved["summary"]["direct"]["component_count"] == 1
+    assert saved["summary"]["transitive"]["component_count"] == 1
+    assert saved["summary"]["sensitivity"]["root_vs_transitive_robust"] is True
+    assert "Root Project (`depth = 0`):" in md_out.read_text(encoding="utf-8")
